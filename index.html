@@ -435,7 +435,7 @@
         </div>
         <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1">
           <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-amber-300 underline">📜 سياسة الخصوصية</a>
-          <span>انتقام السلاطين 2D • v2.3</span>
+          <span>انتقام السلاطين 2D • v2.4</span>
         </div>
       </div>
       </div>
@@ -6536,61 +6536,122 @@
     function drawBuildingSprite(b, themeObj, now) {
       const isSel = activePanel === `building:${b.id}`;
       const isCastle = b.id === 'castle';
-      const bw = isCastle ? 132 : 96, bh = isCastle ? 80 : 56;
+      const bw = isCastle ? 144 : 102, bh = isCastle ? 86 : 60;
+      const lvl = state.buildings[b.id] || 1;
+      const lowFx = !!(state.settings && state.settings.lowFx);
 
-      // Ground Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath(); ctx.ellipse(b.cx, b.cy + bh / 2 - 4, bw * 0.55, 12, 0, 0, Math.PI * 2); ctx.fill();
+      // Soft ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.ellipse(b.cx, b.cy + bh / 2 - 2, bw * 0.56, 13, 0, 0, Math.PI * 2); ctx.fill();
 
-      if (isCastle) {
-        // Royal Aura + Golden Domes & Twin Minarets
-        ctx.fillStyle = themeObj.aura;
-        ctx.beginPath(); ctx.arc(b.cx, b.cy, 76 + Math.sin(now * 0.003) * 4, 0, Math.PI * 2); ctx.fill();
-        if ((state.buildings.castle || 1) >= 8 || state.isKing) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([10, 6]);
-          ctx.lineDashOffset = -(now * 0.025) % 16;
-          ctx.beginPath(); ctx.arc(b.cx, b.cy, 88, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-        }
-        ctx.fillStyle = '#78350f'; ctx.fillRect(b.cx - 56, b.cy - 28, 12, 48); ctx.fillRect(b.cx + 44, b.cy - 28, 12, 48);
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath(); ctx.arc(b.cx - 50, b.cy - 30, 8, Math.PI, 0); ctx.fill();
-        ctx.beginPath(); ctx.arc(b.cx + 50, b.cy - 30, 8, Math.PI, 0); ctx.fill();
-      } else if (b.id === 'portal') {
-        // Swirling Cosmic Portal Vortex
+      // Selection highlight ring
+      if (isSel) {
         ctx.save();
-        ctx.translate(b.cx, b.cy - 6);
-        ctx.rotate(now * 0.002);
-        const pGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
-        pGrad.addColorStop(0, '#e0f2fe'); pGrad.addColorStop(0.5, '#3b82f6'); pGrad.addColorStop(1, 'rgba(30,58,138,0)');
-        ctx.fillStyle = pGrad;
-        ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 5]);
+        ctx.lineDashOffset = -(now * 0.03) % 13;
+        ctx.beginPath(); ctx.ellipse(b.cx, b.cy + 4, bw * 0.64, bh * 0.68, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
-      // Main Architectural Base
-      ctx.fillStyle = isSel ? 'rgba(217, 119, 6, 0.45)' : 'rgba(28, 19, 12, 0.92)';
-      ctx.strokeStyle = isCastle ? themeObj.border : (isSel ? '#fbbf24' : '#b45309');
+      if (isCastle) {
+        // Royal Aura
+        ctx.fillStyle = themeObj.aura;
+        ctx.beginPath(); ctx.arc(b.cx, b.cy, 84 + Math.sin(now * 0.003) * 4, 0, Math.PI * 2); ctx.fill();
+        if (lvl >= 8 || state.isKing) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([10, 6]);
+          ctx.lineDashOffset = -(now * 0.025) % 16;
+          ctx.beginPath(); ctx.arc(b.cx, b.cy, 96, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        // Twin Minarets with golden domes & crescent finials
+        [-60, 46].forEach((mx) => {
+          const mGrad = ctx.createLinearGradient(b.cx + mx, 0, b.cx + mx + 14, 0);
+          mGrad.addColorStop(0, '#78350f'); mGrad.addColorStop(0.5, '#b45309'); mGrad.addColorStop(1, '#451a03');
+          ctx.fillStyle = mGrad;
+          ctx.fillRect(b.cx + mx, b.cy - 34, 14, 54);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.arc(b.cx + mx + 7, b.cy - 35, 9, Math.PI, 0); ctx.fill();
+          ctx.fillRect(b.cx + mx + 6, b.cy - 48, 2, 6);
+        });
+      } else if (b.id === 'portal') {
+        ctx.save();
+        ctx.translate(b.cx, b.cy - 6);
+        ctx.rotate(now * 0.002);
+        const pGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 38);
+        pGrad.addColorStop(0, '#e0f2fe'); pGrad.addColorStop(0.45, '#38bdf8'); pGrad.addColorStop(1, 'rgba(30,58,138,0)');
+        ctx.fillStyle = pGrad;
+        ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Stone plinth
+      ctx.fillStyle = '#291d12';
+      ctx.beginPath(); ctx.roundRect(b.cx - bw / 2 - 4, b.cy + bh / 2 - 10, bw + 8, 12, 6); ctx.fill();
+
+      // Main 2.5D Architectural Facade with Gradient
+      const fGrad = ctx.createLinearGradient(b.cx, b.cy - bh / 2, b.cx, b.cy + bh / 2);
+      if (isCastle) {
+        fGrad.addColorStop(0, '#452c16'); fGrad.addColorStop(1, '#1e1209');
+      } else {
+        fGrad.addColorStop(0, isSel ? '#573717' : '#352415'); fGrad.addColorStop(1, '#191008');
+      }
+      ctx.fillStyle = fGrad;
+      ctx.strokeStyle = isCastle ? themeObj.border : (isSel ? '#fde047' : '#b45309');
       ctx.lineWidth = isSel || isCastle ? 3 : 2;
       ctx.beginPath(); ctx.roundRect(b.cx - bw / 2, b.cy - bh / 2, bw, bh, 12); ctx.fill(); ctx.stroke();
 
-      // Golden Roof Accent
+      // Golden Roof + Battlement Merlons
       ctx.fillStyle = isCastle ? themeObj.border : '#92400e';
-      ctx.beginPath(); ctx.roundRect(b.cx - bw / 2 + 8, b.cy - bh / 2 - 5, bw - 16, 8, 4); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(b.cx - bw / 2 + 6, b.cy - bh / 2 - 6, bw - 12, 9, 4); ctx.fill();
+      const merlonCount = isCastle ? 6 : 4;
+      const mStep = (bw - 24) / merlonCount;
+      for (let mi = 0; mi < merlonCount; mi++) {
+        ctx.fillRect(b.cx - bw / 2 + 12 + mi * mStep, b.cy - bh / 2 - 11, mStep * 0.55, 6);
+      }
 
-      ctx.font = isCastle ? '34px sans-serif' : '24px sans-serif';
+      // Warm glowing arched doorway / windows
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+      ctx.beginPath(); ctx.arc(b.cx, b.cy + bh / 2 - 6, isCastle ? 11 : 7, Math.PI, 0); ctx.fill();
+      if (!lowFx && isCastle) {
+        const flicker = 0.72 + Math.sin(now * 0.012) * 0.2;
+        [-28, 28].forEach(tx => {
+          const tGrad = ctx.createRadialGradient(b.cx + tx, b.cy + 14, 1, b.cx + tx, b.cy + 14, 14);
+          tGrad.addColorStop(0, `rgba(253, 224, 71, ${flicker})`);
+          tGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = tGrad;
+          ctx.beginPath(); ctx.arc(b.cx + tx, b.cy + 14, 14, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // Building Icon
+      ctx.font = isCastle ? '36px sans-serif' : '25px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(b.icon, b.cx, b.cy + 7);
-      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Cairo, sans-serif';
-      ctx.fillText(`${b.name} (${state.buildings[b.id] || 1})`, b.cx, b.cy + bh / 2 + 16);
+      ctx.fillText(b.icon, b.cx, b.cy + 6);
+
+      // Crisp Name + Level Pill Plate
+      const labelTxt = `${b.name} • م.${lvl}`;
+      ctx.font = 'bold 10.5px Cairo, sans-serif';
+      const tw = Math.min(138, ctx.measureText(labelTxt).width + 16);
+      ctx.fillStyle = 'rgba(15, 10, 6, 0.88)';
+      ctx.strokeStyle = isCastle ? themeObj.border : 'rgba(180, 83, 9, 0.75)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(b.cx - tw / 2, b.cy + bh / 2 + 4, tw, 18, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isCastle ? '#fde047' : '#fef3c7';
+      ctx.fillText(labelTxt, b.cx, b.cy + bh / 2 + 16.5);
+
+      // Active Upgrade Progress Bar
       if (state.queues.build && state.queues.build.id === b.id) {
         const pct = Math.max(0, 1 - state.queues.build.left / state.queues.build.total);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(b.cx - 32, b.cy - bh / 2 - 16, 64, 6);
-        ctx.fillStyle = '#fbbf24'; ctx.fillRect(b.cx - 32, b.cy - bh / 2 - 16, 64 * pct, 6);
-        ctx.font = '14px sans-serif'; ctx.fillText('🔨', b.cx + 38, b.cy - bh / 2 - 8);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(b.cx - 34, b.cy - bh / 2 - 20, 68, 7, 3.5); ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.roundRect(b.cx - 34, b.cy - bh / 2 - 20, 68 * pct, 7, 3.5); ctx.fill();
+        ctx.font = '14px sans-serif'; ctx.fillText('🔨', b.cx + 42, b.cy - bh / 2 - 12);
       }
     }
 
@@ -6749,8 +6810,17 @@
 
       if (currentView === 'city') {
         const z = cityCam.zoom;
+        const hr = new Date().getHours();
+        const isNight = hr >= 20 || hr < 5;
+        const isDusk = hr >= 17 && hr < 20;
         const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#5a4630'); grad.addColorStop(0.5, '#3b2e1e'); grad.addColorStop(1, '#261e14');
+        if (isNight) {
+          grad.addColorStop(0, '#2a2219'); grad.addColorStop(0.5, '#1d1610'); grad.addColorStop(1, '#120d09');
+        } else if (isDusk) {
+          grad.addColorStop(0, '#6b472b'); grad.addColorStop(0.5, '#462e1c'); grad.addColorStop(1, '#26180f');
+        } else {
+          grad.addColorStop(0, '#6e5538'); grad.addColorStop(0.5, '#4c3a25'); grad.addColorStop(1, '#2f2316');
+        }
         ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
         ctx.save();
@@ -6758,28 +6828,52 @@
         ctx.scale(z, z);
         ctx.translate(-cityCam.x, -cityCam.y);
 
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
-        ctx.beginPath(); ctx.ellipse(320, 340, 160, 95, 0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(1480, 900, 170, 100, -0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(900, 1100, 220, 90, 0, 0, Math.PI * 2); ctx.fill();
+        // Sandstone Courtyard Plaza around Castle
+        const plazaGrad = ctx.createRadialGradient(900, 620, 40, 900, 620, 320);
+        plazaGrad.addColorStop(0, 'rgba(217, 119, 6, 0.22)');
+        plazaGrad.addColorStop(1, 'rgba(120, 80, 40, 0)');
+        ctx.fillStyle = plazaGrad;
+        ctx.beginPath(); ctx.ellipse(900, 620, 320, 220, 0, 0, Math.PI * 2); ctx.fill();
 
-        ctx.strokeStyle = 'rgba(168, 162, 158, 0.22)'; ctx.lineWidth = 8;
+        // Lush Oasis Gardens
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.20)';
+        ctx.beginPath(); ctx.ellipse(320, 340, 175, 105, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(1480, 900, 185, 105, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(900, 1100, 230, 95, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Paved Royal Roads with Gold Trim
+        ctx.strokeStyle = 'rgba(180, 130, 75, 0.30)'; ctx.lineWidth = 14;
+        BUILDINGS.forEach(b => { if (b.id !== 'castle') { ctx.beginPath(); ctx.moveTo(900, 620); ctx.lineTo(b.cx, b.cy); ctx.stroke(); } });
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)'; ctx.lineWidth = 2;
         BUILDINGS.forEach(b => { if (b.id !== 'castle') { ctx.beginPath(); ctx.moveTo(900, 620); ctx.lineTo(b.cx, b.cy); ctx.stroke(); } });
 
-        ctx.strokeStyle = 'rgba(14, 165, 233, 0.55)'; ctx.lineWidth = 24;
+        // Shimmering Oasis Canal
+        ctx.strokeStyle = 'rgba(14, 116, 144, 0.65)'; ctx.lineWidth = 28;
         ctx.beginPath(); ctx.moveTo(900, 620); ctx.lineTo(1650, 920); ctx.stroke();
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.78)'; ctx.lineWidth = 7;
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)'; ctx.lineWidth = 7;
         ctx.setLineDash([18, 14]); ctx.lineDashOffset = -(now * 0.04) % 32;
         ctx.beginPath(); ctx.moveTo(900, 620); ctx.lineTo(1650, 920); ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 10;
+        // Double Citadel Walls & Corner Watchtowers
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 18;
         ctx.strokeRect(140, 120, CITY_W - 280, CITY_H - 240);
-        ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-        [[140, 120], [CITY_W - 140, 120], [140, CITY_H - 120], [CITY_W - 140, CITY_H - 120]].forEach(([tx, ty]) => ctx.fillText('🗼', tx, ty + 8));
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 8;
+        ctx.strokeRect(140, 120, CITY_W - 280, CITY_H - 240);
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+        [[140, 120], [CITY_W - 140, 120], [140, CITY_H - 120], [CITY_W - 140, CITY_H - 120]].forEach(([tx, ty]) => {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+          ctx.beginPath(); ctx.arc(tx, ty, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText('🗼', tx, ty + 9);
+        });
 
-        ctx.font = '22px sans-serif';
-        [[400, 480], [1380, 460], [420, 760], [1380, 760], [740, 260], [1060, 260]].forEach(([px, py]) => ctx.fillText('🌴', px, py));
+        // Palm Trees with Soft Ground Shadows
+        ctx.font = '24px sans-serif';
+        [[400, 480], [1380, 460], [420, 760], [1380, 760], [740, 260], [1060, 260]].forEach(([px, py]) => {
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.beginPath(); ctx.ellipse(px + 4, py + 8, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText('🌴', px, py);
+        });
 
         cityPatrols.forEach(pt => { ctx.font = '20px sans-serif'; ctx.fillText(pt.icon, pt.x, pt.y); });
         // Stationed Royal Guard Parade in front of the Castle
@@ -6807,7 +6901,7 @@
       } else {
         const z = cam.zoom;
         const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#a68253'); grad.addColorStop(0.6, '#87653b'); grad.addColorStop(1, '#5e4322');
+        grad.addColorStop(0, '#b58d58'); grad.addColorStop(0.55, '#8f693c'); grad.addColorStop(1, '#634522');
         ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
         ctx.save();
