@@ -50,6 +50,7 @@
             <button id="svipBadge" onclick="openDrawer('events','vip')" title="نظام VIP وتخصيص الأمير" class="text-[8px] sm:text-[9px] font-black px-1 sm:px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-500 to-yellow-600 hover:brightness-110 text-stone-950 cursor-pointer shrink-0">SVIP1</button>
             <span id="castleTierBadge" class="text-[8px] sm:text-[9px] font-black px-1 sm:px-1.5 py-0.5 rounded bg-sky-900/90 text-sky-200 border border-sky-500/40 shrink-0">قلعة 1</span>
             <span id="throneKingBadge" class="hidden text-[8px] sm:text-[9px] font-black px-1 py-0.5 rounded bg-yellow-500 text-stone-950 shrink-0">👑 ملك</span>
+            <span id="devHudBadge" class="hidden text-[8px] sm:text-[9px] font-black px-1 py-0.5 rounded bg-fuchsia-600 text-white shrink-0">🛠️ مطور</span>
             <span id="sultanTitle" class="font-extrabold text-[11px] sm:text-xs text-amber-100 truncate max-w-[92px] sm:max-w-[160px]">السلطان الفاتح</span>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 text-[9px] sm:text-[10px] font-extrabold text-amber-300 mt-0.5">
@@ -101,7 +102,8 @@
     <canvas id="gameCanvas"></canvas>
 
     <!-- PROFESSIONAL FLOATING INCOMING RAID ALERT CARD -->
-    <div id="raidBanner" class="hidden absolute top-1.5 left-1/2 -translate-x-1/2 z-[15] w-auto max-w-[240px] sm:max-w-[300px] rounded-xl bg-gradient-to-b from-red-950/92 via-stone-950/92 to-red-950/92 border border-red-500/75 shadow-xl px-2 py-1 backdrop-blur-md"></div>
+    <div id="raidBanner" class="hidden absolute top-1.5 left-1/2 -translate-x-1/2 z-[15] w-auto max-w-[260px] sm:max-w-[320px] rounded-xl bg-gradient-to-b from-red-950/95 via-stone-950/95 to-red-950/95 border border-red-500/80 shadow-xl px-2.5 py-1.5"></div>
+    <div id="palaceWarBanner" onclick="openDrawer('palace')" class="hidden cursor-pointer absolute top-1.5 left-1/2 -translate-x-1/2 z-[14] w-auto max-w-[250px] sm:max-w-[310px] rounded-xl bg-gradient-to-r from-yellow-950/95 via-stone-950/95 to-amber-950/95 border border-yellow-500/70 shadow-xl px-2.5 py-1 text-[10px]"></div>
 
     <!-- LEFT FLOATING ICONS + INTERACTIVE MINI-MAP -->
     <div id="leftFloatingHud" class="hud-fade absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 sm:gap-1.5 z-10 max-w-[46vw]">
@@ -113,8 +115,9 @@
           <button id="chestBtn" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl glass flex flex-col items-center justify-center text-xs sm:text-sm hover:scale-105 transition shadow-lg border-amber-500/50" title="صندوق السلطان">
             <span>🎁</span><span id="chestLabel" class="text-[7px] sm:text-[8px] font-bold text-amber-300">هدية</span>
           </button>
-          <button id="eventsDockBtn" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl glass flex flex-col items-center justify-center text-xs sm:text-sm hover:scale-105 transition shadow-lg border-red-500/50" title="مركز الأحداث اليومية والأسبوعية">
+          <button id="eventsDockBtn" class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl glass flex flex-col items-center justify-center text-xs sm:text-sm hover:scale-105 transition shadow-lg border-red-500/50" title="مركز الأحداث اليومية والأسبوعية">
             <span>🏆</span><span class="text-[7px] sm:text-[8px] font-bold text-red-300">أحداث</span>
+            <span id="eventsReadyBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-stone-950 text-[9px] font-black flex items-center justify-center shadow">0</span>
           </button>
           <button id="medalsDockBtn" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl glass flex flex-col items-center justify-center text-xs sm:text-sm hover:scale-105 transition shadow-lg border-yellow-500/50" title="الأوسمة والسجن والزينة">
             <span>🎖️</span><span class="text-[7px] sm:text-[8px] font-bold text-yellow-300">أوسمة</span>
@@ -423,6 +426,31 @@
         </div>
       </div>
 
+      <!-- Developer Mode (Code 2006) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold text-fuchsia-300">🛠️ وضع المطور والاختبار</div>
+          <span id="devModeBadge" class="text-[10px] font-bold text-stone-400">غير مفعل</span>
+        </div>
+        <div class="bg-stone-950/85 border border-fuchsia-700/40 rounded-xl p-3 space-y-2.5 text-xs">
+          <div id="devLockedBox" class="space-y-2">
+            <p class="text-[11px] text-stone-300 leading-relaxed">أدخل كود المطور لجعل جميع الموارد، الجواهر، البناء، التدريب، والأبحاث مجانية للتجربة:</p>
+            <div class="flex gap-2">
+              <input id="devCodeInput" type="password" inputmode="numeric" maxlength="12" placeholder="أدخل كود المطور..." class="flex-1 bg-stone-900 border border-fuchsia-800/60 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-fuchsia-400" />
+              <button id="activateDevCodeBtn" class="px-3.5 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 font-extrabold text-xs text-white shrink-0">🔓 تفعيل</button>
+            </div>
+          </div>
+          <div id="devActiveControls" class="hidden space-y-2">
+            <div class="text-[11px] text-emerald-300 font-bold text-center bg-emerald-950/50 border border-emerald-700/40 rounded-lg py-1.5">♾️ وضع المطور مفعل — كل شيء مجاني الآن!</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="devFinishQueuesBtn" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-extrabold">⚡ إنهاء الطوابير فوراً</button>
+              <button id="devRefillBtn" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold">♾️ تعبئة شاملة</button>
+            </div>
+            <button id="devDisableBtn" class="w-full py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-rose-300 text-[11px] font-bold border border-stone-700/70">🛑 إيقاف وضع المطور</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Kingdom Reset & Footer -->
       <div class="pt-2 border-t border-amber-900/40 space-y-2">
         <button id="resetToggleBtn" class="w-full py-2 rounded-xl bg-red-950/70 hover:bg-red-900/80 border border-red-800/50 text-red-200 text-xs font-bold">🆕 بدء مملكة جديدة (إعادة ضبط)</button>
@@ -435,7 +463,7 @@
         </div>
         <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1">
           <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-amber-300 underline">📜 سياسة الخصوصية</a>
-          <span>انتقام السلاطين 2D • v2.4</span>
+          <span>انتقام السلاطين 2D • v2.8</span>
         </div>
       </div>
       </div>
@@ -795,6 +823,11 @@
           tradeCd: 0,
           spied: false,
           wins: Math.floor(lvl / 2),
+          relation: 0,
+          grudge: 0,
+          activity: ['online', 'farming', 'warring', 'rebuilding', 'offline'][i % 5],
+          activityTimer: 30 + (i % 7) * 18,
+          chatCd: 0,
           loot: {
             gold: Math.round(160 + lvl * 95),
             gems: Math.max(1, Math.round(1 + lvl * 0.7)),
@@ -806,6 +839,42 @@
         });
       }
       return list;
+    }
+
+    const AI_ACTIVITIES = {
+      online: { label: 'متصل الآن', icon: '🟢', cls: 'text-emerald-300' },
+      farming: { label: 'يجمع موارد', icon: '🌾', cls: 'text-lime-300' },
+      warring: { label: 'في معركة', icon: '⚔️', cls: 'text-red-300' },
+      rebuilding: { label: 'يطوّر القلعة', icon: '🔨', cls: 'text-amber-300' },
+      offline: { label: 'غير متصل', icon: '🌙', cls: 'text-stone-400' }
+    };
+    function getAiActivityMeta(ai) {
+      return AI_ACTIVITIES[ai.activity || 'online'] || AI_ACTIVITIES.online;
+    }
+    function getAiRelationMeta(ai) {
+      const r = ai.relation || 0;
+      if (r >= 25) return { label: 'حليف ودي', icon: '🤝', cls: 'text-emerald-300' };
+      if (r <= -25) return { label: 'عدو لدود', icon: '🔥', cls: 'text-red-400' };
+      return { label: 'محايد', icon: '⚖️', cls: 'text-amber-200' };
+    }
+    function pushAiWorldChat(msg) {
+      const el = document.getElementById('worldChatText');
+      if (el) el.textContent = msg;
+      aiWarLog.unshift(msg);
+      if (aiWarLog.length > 25) aiWarLog.pop();
+    }
+    function adjustAiRelation(ai, delta, affectAlliance = true) {
+      if (!ai || !ai.isAI) return;
+      ai.relation = Math.max(-100, Math.min(100, (ai.relation || 0) + delta));
+      if (delta < 0) ai.grudge = (ai.grudge || 0) + 1;
+      if (affectAlliance && ai.allianceTag) {
+        const allyDelta = Math.round(delta * 0.4);
+        aiCastles.forEach(o => {
+          if (o.id !== ai.id && o.allianceTag === ai.allianceTag) {
+            o.relation = Math.max(-100, Math.min(100, (o.relation || 0) + allyDelta));
+          }
+        });
+      }
     }
 
     const CHAT_MSGS = [
@@ -820,8 +889,9 @@
     // ==========================================
     function createInitialState() {
       return {
+        devMode: false,
         sultanName: 'السلطان الفاتح', settings: { sfx: true, music: true, lowFx: false, raidAlerts: true },
-        vipLevel: 1, svip: 0, vipPts: 120, svipPts: 0, vipActiveTimer: 600, vipLoginStreak: 1, lastVipLoginDate: '', vipChestDate: '', princeAvatar: '👑', isKing: false, merchantFreeRefreshes: 2, merchantPaidRefreshes: 0, merchantOffers: null, forumChestCd: 0, carnivalStage: 0, carnivalPts: 0, carnivalClaimed: [], gainsPts: 0, gainsClaimed: [],
+        vipLevel: 1, svip: 0, vipPts: 120, svipPts: 0, vipActiveTimer: 600, vipLoginStreak: 1, lastVipLoginDate: '', vipChestDate: '', princeAvatar: '👑', isKing: false, palaceWar: { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, shieldLeft: 0, towerBombCd: 8, aiRallyCd: 25, warPoints: 0, claimedChests: [] }, merchantFreeRefreshes: 2, merchantPaidRefreshes: 0, merchantOffers: null, forumChestCd: 0, carnivalStage: 0, carnivalPts: 0, carnivalClaimed: [], gainsPts: 0, gainsClaimed: [],
         princeLvl: 1, princeXp: 0, energy: 100, royalTitle: "",
         playerCoords: { x: 2400, y: 1800 },
         bookmarks: [],
@@ -994,6 +1064,8 @@
     let activePanel = null;
     let activeSubTab = 'main';
     let rivalsFilter = 'all';
+    let eventsHubCat = 'all';
+    window.setEventsHubCat = (cat) => { eventsHubCat = cat; renderDrawer(); };
     let selectedMapNode = null;
     let highlightedNodeId = null;
     let marches = [];
@@ -1115,6 +1187,7 @@
             playerCoords: (p.playerCoords && Number.isFinite(p.playerCoords.x)) ? p.playerCoords : init.playerCoords,
             bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks.slice(0, 8) : [],
             royalDecrees: { ...init.royalDecrees, ...(p.royalDecrees || {}) },
+            palaceWar: { ...init.palaceWar, ...(p.palaceWar || {}) },
             princeLvl: Number.isFinite(p.princeLvl) ? p.princeLvl : 1,
             princeXp: Number.isFinite(p.princeXp) ? p.princeXp : 0,
             energy: Number.isFinite(p.energy) ? Math.min(100, Math.max(0, p.energy)) : 100,
@@ -1127,6 +1200,7 @@
           };
         }
       } catch (e) {}
+      if (localStorage.getItem('sultans_dev_mode_2006') === '1') { init.devMode = true; }
       return init;
     }
 
@@ -1826,7 +1900,7 @@
     function openDrawer(panelKey, subTab = null) {
       if (activePanel === panelKey && !subTab) { closeDrawer(); return; }
       activePanel = panelKey;
-      activeSubTab = subTab || (panelKey === 'army_heroes' ? 'army' : (panelKey === 'events' ? 'daily' : (panelKey === 'medals' ? 'medals' : (panelKey === 'bag' ? 'items' : 'main'))));
+      activeSubTab = subTab || (panelKey === 'army_heroes' ? 'army' : (panelKey === 'events' ? 'hub' : (panelKey === 'medals' ? 'medals' : (panelKey === 'bag' ? 'items' : 'main'))));
       document.querySelectorAll('.dock-item').forEach(b => b.classList.toggle('active', b.dataset.panel === panelKey));
       const dr = document.getElementById('contextDrawer');
       dr.classList.remove('hidden');
@@ -2423,11 +2497,19 @@
         }
       }
       else if (activePanel === 'palace') {
-        titleEl.textContent = '🏛️ القصر الملكي والبرلمان والأبراج الأربعة';
+        titleEl.textContent = '👑 حرب القصر الملكي والبرلمان';
         const towers = worldNodes.filter(n => n.type === 'tower');
         const ownedCnt = towers.filter(t => t.ownedByPlayer).length;
         const nowSec = Math.floor(Date.now() / 1000);
         const dec = state.royalDecrees || {};
+        const pw = state.palaceWar || { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, shieldLeft: 0, warPoints: 0, claimedChests: [] };
+        const occPct = pw.phase === 'occupying' ? Math.min(100, Math.max(0, Math.round((1 - pw.occupyTimeLeft / Math.max(1, pw.occupyTotalTime || 180)) * 100))) : 0;
+        const enemyTowersCount = 4 - (pw.holderType === 'player' ? ownedCnt : 0);
+        const pwChests = [
+          { id: 'pw1', req: 250, rew: '+600🪙 +15💎 +20 فولاذ', g: 600, gm: 15, steel: 20 },
+          { id: 'pw2', req: 700, rew: '+1400🪙 +35💎 +2 حجر قفل 🔒', g: 1400, gm: 35, lock: 2 },
+          { id: 'pw3', req: 1400, rew: '+2800🪙 +75💎 +6 بلور ذهبي 💠', g: 2800, gm: 75, crystal: 6 }
+        ];
         const decBtns = [
           { id: 'harvest', name: '🌾 الحصاد الوافر', desc: '+25% إنتاج وغنائم لمدة 3 دقائق', cost: 400, cdKey: 'harvestCd', untilKey: 'harvestUntil' },
           { id: 'war', name: '⚔️ نداء الحرب الملكي', desc: '+15% هجوم لجميع القوات لمدة 3 دقائق', cost: 500, cdKey: 'warCd', untilKey: 'warUntil' },
@@ -2435,27 +2517,76 @@
           { id: 'gift', name: '🎁 هدايا البرلمان', desc: 'توزيع صندوق ملكي (+150🪙 +15💎 +200🌾)', cost: 0, cdKey: 'giftCd', untilKey: null }
         ];
         bodyEl.innerHTML = `
-          <div class="bg-gradient-to-r from-yellow-950/80 to-stone-900 border border-yellow-500/50 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-            <div>
-              <div class="font-extrabold text-yellow-300">👑 سلطان المملكة: ${state.isKing ? state.sultanName + ' (أنت!)' : (throneOwnerName || 'حرس العرش المحايد')}</div>
-              <div class="text-[10px] text-amber-200/80">السيطرة على العرش تمنح +40% هجوم شامل وصلاحية إصدار المراسيم</div>
+          <div class="bg-gradient-to-l from-yellow-950/90 via-stone-900 to-amber-950/90 border border-yellow-500/60 rounded-2xl p-3 space-y-2.5 text-xs shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-yellow-300 text-sm">👑 ${pw.phase === 'protected' && state.isKing ? 'تُوّجت ملكاً للسيرفر!' : (pw.phase === 'occupying' ? `معركة السيطرة على القصر (${pw.holderName})` : `حرس العرش (${throneOwnerName || 'محايد'})`)}</div>
+                <div class="text-[10px] text-amber-200/85">يصبح المحتل ملكاً رسمياً عند اكتمال مؤقت السيطرة (3 دقائق) — الأبراج غير المسيطر عليها تقصف القصر!</div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button onclick="jumpToMapPoint(THRONE_X, THRONE_Y, 'royal_throne')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 text-[10px] font-black">📍</button>
+                <button onclick="openAttackModalById('royal_throne')" class="px-2.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-[10px] font-black">⚔️ هجوم</button>
+              </div>
             </div>
-            <button onclick="jumpToMapPoint(THRONE_X, THRONE_Y, 'royal_throne')" class="px-2.5 py-1.5 rounded-lg bg-yellow-600 hover:bg-yellow-500 text-stone-950 text-[10px] font-black shrink-0">📍 العرش</button>
+            ${pw.phase === 'occupying' ? `
+              <div class="bg-stone-950/85 border border-amber-600/50 rounded-xl p-2 space-y-1">
+                <div class="flex justify-between text-[10px] font-extrabold">
+                  <span class="text-emerald-300">⏳ مؤقت التتويج: ${formatRealDuration(Math.ceil(pw.occupyTimeLeft))}</span>
+                  <span class="text-amber-300">${occPct}% • حامية: ${(pw.holderPower || 0).toLocaleString()}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-stone-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:${occPct}%"></div></div>
+                ${enemyTowersCount > 0 ? `<div class="text-[9px] text-red-300 font-bold">🔥 ${enemyTowersCount} أبراج معادية تقصف القصر كل 8 ثوانٍ! احتل الأبراج لإيقاف القصف.</div>` : '<div class="text-[9px] text-emerald-300 font-bold">✓ جميع الأبراج الأربعة تحت سيطرتك وتدعم القصر!</div>'}
+              </div>
+            ` : (pw.phase === 'protected' ? `
+              <div class="bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-2 flex items-center justify-between text-[10px]">
+                <span class="text-emerald-200 font-bold">🛡️ القصر في حماية التتويج الملكي</span>
+                <strong class="text-amber-300">الحرب القادمة بعد: ${formatRealDuration(Math.ceil(pw.shieldLeft || 0))}</strong>
+              </div>
+            ` : '')}
           </div>
-          <div class="bg-stone-900/90 border border-amber-800/40 rounded-xl p-2.5 space-y-1.5">
+
+          <div class="bg-stone-900/90 border border-amber-800/40 rounded-xl p-2.5 space-y-2">
             <div class="flex justify-between items-center text-xs font-extrabold text-amber-200">
               <span>🗼 الأبراج الملكية الأربعة (${ownedCnt}/4)</span>
               <span class="text-emerald-400 text-[10px]">المكافأة: +${ownedCnt * 5}% هجوم شامل</span>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${towers.map(tw => `
-                <button onclick="jumpToMapPoint(${tw.x}, ${tw.y}, '${tw.id}')" class="p-2 rounded-xl border text-right text-[10px] ${tw.ownedByPlayer ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : 'bg-stone-950/80 border-red-800/40 text-amber-100'} hover:brightness-110">
-                  <div class="font-bold truncate">${tw.name}</div>
-                  <div class="text-[9px] opacity-80">${tw.ownedByPlayer ? '✓ تحت سيطرتك (+5%)' : `⚔️ قوة ${tw.power} • اضغط للانتقال`}</div>
-                </button>
+                <div class="p-2 rounded-xl border flex items-center justify-between gap-2 text-[10px] ${tw.ownedByPlayer ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : 'bg-stone-950/80 border-red-800/40 text-amber-100'}">
+                  <div class="min-w-0">
+                    <div class="font-bold truncate">${tw.name}</div>
+                    <div class="text-[9px] opacity-85">${tw.ownedByPlayer ? '✓ تحت سيطرتك (+5%)' : `🔥 يقصف القصر • قوة ${tw.power}`}</div>
+                  </div>
+                  <div class="flex gap-1 shrink-0">
+                    <button onclick="jumpToMapPoint(${tw.x}, ${tw.y}, '${tw.id}')" class="px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold">📍</button>
+                    <button onclick="openAttackModalById('${tw.id}')" class="px-2 py-1 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold">⚔️</button>
+                  </div>
+                </div>
               `).join('')}
             </div>
           </div>
+
+          <div class="bg-stone-900/90 border border-amber-700/40 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold text-amber-200">
+              <span>🏆 صناديق نقاط حرب القصر</span>
+              <span class="text-emerald-300">نقاطك: ${(pw.warPoints || 0).toLocaleString()}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              ${pwChests.map(ch => {
+                const claimed = (pw.claimedChests || []).includes(ch.id);
+                const ready = !claimed && (pw.warPoints || 0) >= ch.req;
+                return `
+                  <div class="p-2 rounded-xl border ${claimed ? 'bg-stone-950/60 border-stone-800 opacity-60' : (ready ? 'bg-emerald-950/70 border-emerald-500/60' : 'bg-stone-950/80 border-amber-900/40')} space-y-1">
+                    <div class="text-lg">${claimed ? '✅' : '🎁'}</div>
+                    <div class="text-[10px] font-black text-amber-200">${ch.req} نقطة</div>
+                    <div class="text-[9px] text-stone-300 leading-tight">${ch.rew}</div>
+                    <button onclick="claimPalaceWarChest('${ch.id}')" ${!ready ? 'disabled' : ''} class="w-full py-1 rounded-lg text-[9px] font-black ${ready ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-stone-800 text-stone-500'}">${claimed ? 'مُستلم' : (ready ? 'استلام' : 'مقفل')}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
           <div class="bg-stone-900/90 border border-amber-700/40 rounded-xl p-2.5 space-y-1.5">
             <div class="text-xs font-extrabold text-amber-200">🎖️ المناصب الملكية (اختصاص السلطان)</div>
             <div class="grid grid-cols-2 gap-1.5">
@@ -2473,8 +2604,9 @@
               }).join('')}
             </div>
           </div>
+
           <div class="bg-stone-900/90 border border-purple-700/40 rounded-xl p-2.5 space-y-1.5">
-            <div class="text-xs font-extrabold text-purple-200">📜 مراسيم البرلمان الملكي ${state.isKing ? '<span class="text-emerald-400 text-[10px]">(متاح للسلطان)</span>' : '<span class="text-red-400 text-[10px]">(يتطلب احتلال العرش)</span>'}</div>
+            <div class="text-xs font-extrabold text-purple-200">📜 مراسيم البرلمان الملكي ${state.isKing ? '<span class="text-emerald-400 text-[10px]">(متاح للسلطان)</span>' : '<span class="text-red-400 text-[10px]">(يتطلب التتويج بالعرش)</span>'}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${decBtns.map(d => {
                 const cd = Math.max(0, (dec[d.cdKey] || 0) - nowSec);
@@ -2496,43 +2628,125 @@
         `;
       }
       else if (activePanel === 'events') {
-        titleEl.innerHTML = '🏆 مركز الأحداث اليومية والأسبوعية';
-        subEl.classList.remove('hidden');
         const tabs = [
-          { id: 'daily', label: '📅 اليومي والأسبوعي', req: 1 },
-          { id: 'vip', label: '👑 نظام VIP والأمير', req: 1 },
-          { id: 'carnival', label: '🎪 كرنفال الأمير', req: 1 },
-          { id: 'gains', label: '💎 مكاسب الأمير', req: 1 },
-          { id: 'quests', label: '📜 المهام والتاجر', req: 1 },
-          { id: 'world_events', label: '🌍 أحداث العالم الحية', req: 1 },
-          { id: 'rivals', label: '🏰 القلاع المنافسة (180)', req: 2 },
-          { id: 'leaderboard', label: '🏅 ترتيب المملكة', req: 2 },
-          { id: 'wheel', label: '🎡 عجلة الحظ الذهبية', req: 3 },
-          { id: 'daggers', label: '🗡️ رمي الخناجر', req: 4 },
-          { id: 'carve', label: '🗿 نحت الصخور', req: 4 },
-          { id: 'herb', label: '🌿 العشب السحري', req: 4 },
-          { id: 'desert_epic', label: '🏜️ ملحمة الصحراء', req: 5 },
-          { id: 'bingo', label: '🟩 لوحة الـ16 مربع', req: 6 },
-          { id: 'wishes', label: '✨ أماني المجد', req: 6 },
-          { id: 'soldier_efficiency', label: '🎖️ كفاءة الجندي', req: 1 },
-          { id: 'desert_domination', label: '🏜️ هيمنة الصحراء', req: 1 },
-          { id: 'ruins_war', label: '🏛️ حرب الأطلال', req: 7 },
-          { id: 'arenas', label: '⚔️ الساحات الكبرى', req: 8 }
+          { id: 'soldier_efficiency', icon: '🎖️', label: 'كفاءة الجندي', desc: '10 فصول تحدي، استطلاع وتشكيلات مضادة يومية', cat: 'war', req: 1, featured: true, grad: 'from-amber-950/95 to-stone-900' },
+          { id: 'desert_domination', icon: '🏜️', label: 'هيمنة الصحراء', desc: 'معركة سيطرة استراتيجية حية على أبراج الصحراء', cat: 'war', req: 1, featured: true, grad: 'from-orange-950/95 to-stone-900' },
+          { id: 'daily', icon: '📅', label: 'اليومي والأسبوعي', desc: 'تسجيل الدخول، المهام اليومية، وصناديق النشاط', cat: 'daily', req: 1, featured: true, grad: 'from-emerald-950/95 to-stone-900' },
+          { id: 'vip', icon: '👑', label: 'نظام VIP والأمير', desc: 'مزايا VIP اليومية ورفع مستوى الأمير والمعدات', cat: 'daily', req: 1, grad: 'from-yellow-950/90 to-stone-900' },
+          { id: 'carnival', icon: '🎪', label: 'كرنفال الأمير', desc: '5 مراحل تنافسية متتالية بصناديق جواهر وفولاذ', cat: 'daily', req: 1, grad: 'from-red-950/90 to-stone-900' },
+          { id: 'gains', icon: '💎', label: 'مكاسب الأمير', desc: 'جوائز النمو والترقية عند بلوغ أهداف المملكة', cat: 'daily', req: 1, grad: 'from-sky-950/90 to-stone-900' },
+          { id: 'quests', icon: '📜', label: 'المهام والتاجر', desc: 'مهام القصة اليومية وعروض التاجر عويس الحصرية', cat: 'daily', req: 1, grad: 'from-stone-900 to-stone-950' },
+          { id: 'world_events', icon: '🌍', label: 'أحداث العالم الحية', desc: 'جحافل التتار، قوافل الحرير، وتنين الجحيم العالمي', cat: 'war', req: 1, featured: true, grad: 'from-purple-950/90 to-stone-900' },
+          { id: 'rivals', icon: '🏰', label: 'القلاع المنافسة (180)', desc: 'قلاع بذكاء اصطناعي وعلاقات دبلوماسية وحروب ثأر', cat: 'war', req: 2, grad: 'from-rose-950/90 to-stone-900' },
+          { id: 'leaderboard', icon: '🏅', label: 'ترتيب المملكة', desc: 'لوحة صدارة القوة والانتصارات في السيرفر', cat: 'war', req: 2, grad: 'from-amber-950/85 to-stone-900' },
+          { id: 'wheel', icon: '🎡', label: 'عجلة الحظ الذهبية', desc: 'لفة مجانية يومية وصندوق جوائز مضمون كل 5 لفات', cat: 'luck', req: 3, grad: 'from-emerald-950/85 to-stone-900' },
+          { id: 'daggers', icon: '🗡️', label: 'رمي الخناجر', desc: 'صوّب واربح الجوائز النادرة ولفافات التنقية', cat: 'luck', req: 4, grad: 'from-red-950/85 to-stone-900' },
+          { id: 'carve', icon: '🗿', label: 'نحت الصخور', desc: 'اكشف الكنوز الملكية المخفية تحت الصخور', cat: 'luck', req: 4, grad: 'from-stone-800/90 to-stone-950' },
+          { id: 'herb', icon: '🌿', label: 'العشب السحري', desc: 'اجمع الأعشاب وحوّلها لجرعات وتسريعات نادرة', cat: 'luck', req: 4, grad: 'from-lime-950/85 to-stone-900' },
+          { id: 'desert_epic', icon: '🏜️', label: 'ملحمة الصحراء', desc: 'تحديات ملحمية لفتح أبطال أسطوريين خاصين', cat: 'luck', req: 5, grad: 'from-purple-950/85 to-stone-900' },
+          { id: 'bingo', icon: '🟩', label: 'لوحة الـ16 مربع', desc: 'أكمل الصفوف والأعمدة لفتح صناديق الحظ الكبرى', cat: 'luck', req: 6, grad: 'from-teal-950/85 to-stone-900' },
+          { id: 'wishes', icon: '✨', label: 'أماني المجد', desc: 'تمنّ مكافآتك وضاعف الجواهر والموارد اليومية', cat: 'luck', req: 6, grad: 'from-indigo-950/85 to-stone-900' },
+          { id: 'ruins_war', icon: '🏛️', label: 'حرب الأطلال', desc: 'معركة التحالفات الحاسمة للسيطرة على الأطلال', cat: 'war', req: 7, grad: 'from-fuchsia-950/85 to-stone-900' },
+          { id: 'arenas', icon: '⚔️', label: 'الساحات الكبرى', desc: 'مواجهات الساحة الكبرى لرفع الرتبة الملكية', cat: 'war', req: 8, grad: 'from-orange-950/85 to-stone-900' }
         ];
+        const castleLvl = state.buildings.castle || 1;
+        const totalReadyAll = tabs.reduce((acc, t) => acc + (castleLvl >= t.req ? getEventTabReadyCount(t.id) : 0), 0);
+        subEl.classList.remove('hidden');
+
+        if (activeSubTab === 'hub' || !tabs.some(t => t.id === activeSubTab)) {
+          activeSubTab = 'hub';
+          titleEl.innerHTML = '🏆 مركز الأحداث والفعاليات';
+          const cats = [
+            { id: 'all', label: '🏆 الكل' },
+            { id: 'ready', label: `🟢 جاهزة (${totalReadyAll})` },
+            { id: 'daily', label: '📅 يومية' },
+            { id: 'luck', label: '🎰 مهرجانات' },
+            { id: 'war', label: '⚔️ حروب وتحديات' }
+          ];
+          subEl.innerHTML = cats.map(c => `<button onclick="setEventsHubCat('${c.id}')" class="subtab-btn px-3 py-1.5 rounded-xl border border-amber-800/50 text-[11px] font-extrabold whitespace-nowrap ${eventsHubCat === c.id ? 'active' : 'bg-stone-900 text-amber-200'}">${c.label}</button>`).join('');
+
+          const filtered = tabs.filter(t => {
+            if (eventsHubCat === 'ready') return castleLvl >= t.req && getEventTabReadyCount(t.id) > 0;
+            if (eventsHubCat === 'all') return true;
+            return t.cat === eventsHubCat;
+          });
+          const secUntilMid = typeof getSecUntilMidnight === 'function' ? formatRealDuration(getSecUntilMidnight()) : '--:--';
+          const weeklyTxt = document.getElementById('weeklyBuffText')?.textContent || 'الفعاليات الأسبوعية نشطة';
+
+          bodyEl.innerHTML = `
+            <div class="bg-gradient-to-l from-amber-950/95 via-stone-900 to-red-950/90 border border-amber-500/50 rounded-2xl p-3.5 space-y-2 shadow-xl">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-black text-amber-200">👑 ساحة الفعاليات الملكية</div>
+                  <div class="text-[10px] text-amber-300/85 truncate max-w-[230px] sm:max-w-md">${weeklyTxt}</div>
+                </div>
+                <div class="text-left shrink-0 bg-stone-950/80 border border-amber-700/50 rounded-xl px-2.5 py-1">
+                  <div class="text-[9px] text-stone-400">تجديد اليوم بعد</div>
+                  <div class="text-[11px] font-black text-emerald-300 tabular-nums">🕒 ${secUntilMid}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] pt-1 border-t border-amber-800/40">
+                <span class="text-stone-300">الجوائز الجاهزة للاستلام: <strong class="text-emerald-300">${totalReadyAll}</strong></span>
+                <span class="text-amber-300 font-bold">مفتوح: ${tabs.filter(t => castleLvl >= t.req).length}/${tabs.length} حدث</span>
+              </div>
+            </div>
+            ${filtered.length === 0 ? `
+              <div class="bg-stone-900/80 border border-stone-800 rounded-2xl p-5 text-center text-xs text-stone-400">
+                لا توجد أحداث جاهزة للمطالبة في هذا القسم حالياً — استمر في اللعب أو استعرض جميع الأحداث!
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${filtered.map(t => {
+                  const locked = castleLvl < t.req;
+                  const ready = locked ? 0 : getEventTabReadyCount(t.id);
+                  return `
+                    <button onclick="setSubTab('${t.id}')" class="text-right bg-gradient-to-l ${t.grad} border ${ready > 0 ? 'border-emerald-500/70 shadow-emerald-950/50 shadow-md' : (locked ? 'border-stone-800 opacity-75' : 'border-amber-800/50 hover:border-amber-500/70')} rounded-2xl p-3 flex items-center gap-3 transition">
+                      <div class="w-11 h-11 rounded-xl bg-stone-950/85 border border-amber-700/40 flex items-center justify-center text-2xl shrink-0 relative">
+                        ${t.icon}
+                        ${ready > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-stone-950 text-[10px] font-black flex items-center justify-center shadow">${ready}</span>` : ''}
+                      </div>
+                      <div class="min-w-0 flex-1 space-y-0.5">
+                        <div class="flex items-center justify-between gap-1.5">
+                          <span class="text-xs font-black text-amber-100 truncate">${t.label}</span>
+                          ${locked
+                            ? `<span class="px-1.5 py-0.5 rounded-md bg-stone-950 text-stone-400 text-[9px] font-bold shrink-0">🔒 قلعة م.${t.req}</span>`
+                            : (ready > 0
+                              ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[9px] font-black shrink-0">🎁 جاهز</span>`
+                              : `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[9px] font-bold shrink-0">دخول ◀</span>`)}
+                        </div>
+                        <div class="text-[10px] text-stone-300/85 line-clamp-2 leading-snug">${t.desc}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          `;
+          return;
+        }
+
         const curTabObj = tabs.find(t => t.id === activeSubTab) || tabs[0];
-        subEl.innerHTML = tabs.map(t => {
-          const locked = (state.buildings.castle || 1) < t.req;
-          const ready = locked ? 0 : getEventTabReadyCount(t.id);
-          const badge = ready > 0 ? `<span class="mr-1 px-1.5 py-0.2 rounded-full bg-emerald-500 text-stone-950 text-[9px] font-black">${ready}</span>` : '';
-          return `<button onclick="setSubTab('${t.id}')" class="subtab-btn px-2.5 py-1 rounded-lg border border-amber-800/50 text-[11px] font-bold whitespace-nowrap ${activeSubTab === t.id ? 'active' : 'bg-stone-900 text-amber-200'} ${locked ? 'opacity-65' : ''}">${locked ? `🔒 م.${t.req} ` : ''}${t.label}${badge}</button>`;
-        }).join('');
-        if ((state.buildings.castle || 1) < curTabObj.req) {
+        titleEl.innerHTML = `${curTabObj.icon} ${curTabObj.label}`;
+        const siblingTabs = tabs.filter(t => t.cat === curTabObj.cat);
+        subEl.innerHTML = `
+          <button onclick="setSubTab('hub')" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-[11px] font-black whitespace-nowrap shrink-0">⬅️ كل الأحداث</button>
+          ${siblingTabs.map(t => {
+            const locked = castleLvl < t.req;
+            const ready = locked ? 0 : getEventTabReadyCount(t.id);
+            const badge = ready > 0 ? `<span class="mr-1 px-1.5 py-0.2 rounded-full bg-emerald-500 text-stone-950 text-[9px] font-black">${ready}</span>` : '';
+            return `<button onclick="setSubTab('${t.id}')" class="subtab-btn px-2.5 py-1 rounded-lg border border-amber-800/50 text-[11px] font-bold whitespace-nowrap ${activeSubTab === t.id ? 'active' : 'bg-stone-900 text-amber-200'} ${locked ? 'opacity-65' : ''}">${locked ? `🔒 م.${t.req} ` : ''}${t.icon} ${t.label}${badge}</button>`;
+          }).join('')}
+        `;
+        if (castleLvl < curTabObj.req) {
           bodyEl.innerHTML = `
             <div class="bg-stone-900/95 border border-red-700/50 rounded-2xl p-5 text-center space-y-2.5">
               <div class="text-4xl">🔒</div>
               <div class="text-sm font-black text-amber-200">${curTabObj.label} مقفل حالياً</div>
-              <div class="text-xs text-red-300">يفتح هذا الحدث عندما تصل <strong>القلعة السحرية</strong> إلى <strong>المستوى ${curTabObj.req}</strong> (مستواك الحالي: ${state.buildings.castle || 1}).</div>
-              <button onclick="openDrawer('buildings')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black">🔨 الذهاب لتطوير القلعة</button>
+              <div class="text-xs text-red-300">يفتح هذا الحدث عندما تصل <strong>القلعة السحرية</strong> إلى <strong>المستوى ${curTabObj.req}</strong> (مستواك الحالي: ${castleLvl}).</div>
+              <div class="flex gap-2 justify-center pt-1">
+                <button onclick="setSubTab('hub')" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold">⬅️ العودة للأحداث</button>
+                <button onclick="openDrawer('buildings')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black">🔨 تطوير القلعة</button>
+              </div>
             </div>
           `;
           return;
@@ -2855,6 +3069,8 @@
           let list = aiCastles.map(c => ({ ...c, dist: Math.round(Math.hypot(c.x - PLAYER_X, c.y - PLAYER_Y)) }));
           if (rivalsFilter === 'weaker') list = list.filter(c => c.power <= myPwr * 1.1 && c.shieldTimer <= 0);
           else if (rivalsFilter === 'near') list.sort((a, b) => a.dist - b.dist);
+          else if (rivalsFilter === 'online') list = list.filter(c => c.activity !== 'offline');
+          else if (rivalsFilter === 'enemies') list = list.filter(c => (c.relation || 0) <= -20);
           else if (rivalsFilter === 'aggressive') list = list.filter(c => c.personality === 'aggressive');
           else if (rivalsFilter === 'expansionist') list = list.filter(c => c.personality === 'expansionist');
           const shown = list.slice(0, 30);
@@ -2862,9 +3078,11 @@
             <div class="flex gap-1 overflow-x-auto pb-1">
               ${[
                 ['all', 'الكل (180)'],
+                ['online', '🟢 متصلون'],
+                ['enemies', '🔥 أعداء'],
                 ['near', '📍 الأقرب'],
-                ['weaker', '🟢 أهداف متكافئة'],
-                ['aggressive', '⚔️ عدوانية'],
+                ['weaker', '⚔️ أهداف متكافئة'],
+                ['aggressive', '💥 عدوانية'],
                 ['expansionist', '👑 طموحة']
               ].map(([fid, flbl]) => `<button onclick="setRivalsFilter('${fid}')" class="px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap ${rivalsFilter === fid ? 'bg-amber-600 text-white' : 'bg-stone-900 text-amber-200 border border-amber-800/50'}">${flbl}</button>`).join('')}
             </div>
@@ -2873,7 +3091,7 @@
                 <div class="bg-stone-900/90 border border-amber-900/50 rounded-xl p-2 flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="text-[11px] font-extrabold text-amber-100 truncate">${c.persIcon} ${c.name}</div>
-                    <div class="text-[10px] text-amber-300/80">م.${c.castleLvl} • قوة ${c.power.toLocaleString()} • ${c.shieldTimer > 0 ? '🛡️ محمية' : c.persLabel}</div>
+                    <div class="text-[10px] text-amber-300/85">${getAiActivityMeta(c).icon} <span class="${getAiActivityMeta(c).cls}">${getAiActivityMeta(c).label}</span> • <span class="${getAiRelationMeta(c).cls}">${getAiRelationMeta(c).icon} ${getAiRelationMeta(c).label}</span> • م.${c.castleLvl} • ${c.power.toLocaleString()}${c.shieldTimer > 0 ? ' • 🛡️' : ''}</div>
                   </div>
                   <button onclick="jumpToMapPoint(${c.x}, ${c.y}, '${c.id}')" class="px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold shrink-0">📍 عرض</button>
                 </div>
@@ -5372,6 +5590,24 @@
       const myLossPct = d.myTotals.sent > 0 ? Math.round(((d.myTotals.wounded + d.myTotals.dead) / d.myTotals.sent) * 100) : 0;
       const enLossPct = d.enemyTotals.sent > 0 ? Math.round(((d.enemyTotals.wounded + d.enemyTotals.dead) / d.enemyTotals.sent) * 100) : 0;
       return `
+        <div class="relative overflow-hidden rounded-2xl border ${d.win ? 'border-emerald-500/50 bg-gradient-to-l from-emerald-950/90 via-stone-950 to-amber-950/90' : 'border-red-500/50 bg-gradient-to-l from-red-950/90 via-stone-950 to-stone-900'} p-3 mb-2">
+          <div class="flex items-center justify-between text-center gap-2">
+            <div class="flex-1 bg-stone-900/80 rounded-xl p-2 border border-amber-700/40">
+              <div class="text-lg">⚔️🛡️🐎</div>
+              <div class="text-[10px] font-black text-emerald-300">${state.sultanName}</div>
+              <div class="text-[10px] text-amber-200 font-bold">${(d.myPwr || 0).toLocaleString()}</div>
+            </div>
+            <div class="text-center shrink-0">
+              <div class="text-2xl animate-pulse">${d.win ? '🏆' : '💥'}</div>
+              <div class="text-[9px] font-black ${d.win ? 'text-emerald-300' : 'text-red-300'}">${d.win ? 'نصر!' : 'خسارة'}</div>
+            </div>
+            <div class="flex-1 bg-stone-900/80 rounded-xl p-2 border border-red-700/40">
+              <div class="text-lg">🏴‍☠️🏹💣</div>
+              <div class="text-[10px] font-black text-red-300 truncate">${d.targetName || 'العدو'}</div>
+              <div class="text-[10px] text-amber-200 font-bold">${(d.enemyPwr || 0).toLocaleString()}</div>
+            </div>
+          </div>
+        </div>
         <div class="space-y-2.5 text-[11px] text-amber-100">
           <div class="rounded-xl p-3 border ${d.win ? 'bg-gradient-to-l from-emerald-950/90 to-stone-950 border-emerald-500/60' : 'bg-gradient-to-l from-red-950/90 to-stone-950 border-red-500/60'} space-y-2">
             <div class="flex items-start justify-between gap-2">
@@ -5508,7 +5744,9 @@
       selectedMapNode = node;
       document.getElementById('targetIcon').textContent = node.icon;
       document.getElementById('targetName').textContent = node.name;
-      const aiMeta = node.isAI ? ` • ${node.persIcon} ${node.persLabel} (قلعة م.${node.castleLvl})` : '';
+      const aiAct = node.isAI ? getAiActivityMeta(node) : null;
+      const aiRel = node.isAI ? getAiRelationMeta(node) : null;
+      const aiMeta = node.isAI ? ` • ${aiAct.icon} ${aiAct.label} • ${aiRel.icon} ${aiRel.label} (م.${node.castleLvl})` : '';
       document.getElementById('targetSub').textContent = `قوة الدفاع: ${node.power.toLocaleString()}${aiMeta} • (${node.x}, ${node.y})`;
       document.getElementById('targetLootPreview').innerHTML = `
         <div class="font-bold text-amber-300 mb-1">الغنائم المحتملة:</div>
@@ -5524,9 +5762,12 @@
         sabBtn.textContent = node.sabotaged ? '🧨 تم التخريب ✓' : '🧨 تخريب (180🪙)';
       } else { sabBtn.classList.add('hidden'); }
       const tradeBtn = document.getElementById('tradePactBtn');
-      if (node.isAI && (node.personality === 'trader' || node.personality === 'defensive')) {
+      if (node.isAI) {
         tradeBtn.classList.remove('hidden');
-        tradeBtn.textContent = node.tradeCd > 0 ? `🤝 (${Math.ceil(node.tradeCd)}ث)` : '🤝 تجارة (+120🪙)';
+        const isHostile = (node.relation || 0) <= -20;
+        tradeBtn.textContent = node.tradeCd > 0
+          ? `🤝 (${Math.ceil(node.tradeCd)}ث)`
+          : (isHostile ? '🕊️ معاهدة سلام (+60🪙)' : '🤝 تجارة وتحالف (+120🪙)');
       } else {
         tradeBtn.classList.add('hidden');
       }
@@ -5890,30 +6131,51 @@
         }
         if (t.type === 'castle' || t.type === 'boss' || t.type === 'throne') { state.prisoners++; state.shackles++; }
         if (t.id === 'royal_throne') {
-          state.isKing = true;
-          throneOwnerName = state.sultanName;
-          showToast('👑 مبروك! تربّعت على عرش المملكة وأصبحت ملك السيرفر (+40% هجوم)!', 'amber');
-          triggerLogicalEvent('throne_war');
+          const pw = state.palaceWar || (state.palaceWar = { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, shieldLeft: 0, towerBombCd: 8, aiRallyCd: 25, warPoints: 0, claimedChests: [] });
+          if (pw.phase === 'protected') {
+            showToast('🛡️ القصر الملكي تحت حماية التتويج حالياً!', 'amber');
+          } else {
+            pw.phase = 'occupying';
+            pw.holderType = 'player';
+            pw.holderName = state.sultanName;
+            pw.holderPower = Math.max(1200, effMarchPwr);
+            pw.occupyTotalTime = 180;
+            pw.occupyTimeLeft = 180;
+            pw.towerBombCd = 8;
+            pw.aiRallyCd = 22;
+            pw.warPoints = (pw.warPoints || 0) + 320;
+            state.isKing = false;
+            throneOwnerName = `${state.sultanName} (يحتل القصر)`;
+            t.power = pw.holderPower;
+            pushAiWorldChat(`👑 ${state.sultanName} اقتحم القصر الملكي وبدأ عداد التتويج (3 دقائق)!`);
+            showToast('👑 احتللت القصر الملكي! دافع عنه 3 دقائق للتتويج الرسمي (+320 نقطة حرب القصر)!', 'amber');
+            triggerLogicalEvent('throne_war');
+          }
         }
         if (t.type === 'tower') {
           t.ownedByPlayer = true;
           t.respawn = 0;
           t.hp = 100;
+          if (!state.palaceWar) state.palaceWar = { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, shieldLeft: 0, towerBombCd: 8, aiRallyCd: 25, warPoints: 0, claimedChests: [] };
+          state.palaceWar.warPoints = (state.palaceWar.warPoints || 0) + 160;
           const cntT = worldNodes.filter(n => n.type === 'tower' && n.ownedByPlayer).length;
-          showToast(`🗼 سيطرت على ${t.name}! (${cntT}/4 أبراج ملكية — +${cntT * 5}% هجوم شامل)`, 'emerald');
+          showToast(`🗼 سيطرت على ${t.name}! (${cntT}/4 أبراج — +${cntT * 5}% هجوم و+160 نقطة حرب القصر)`, 'emerald');
         }
         if (t.isAI) {
           t.shieldTimer = 900;
           t.hp = 100;
           t.spied = false;
           t.power = Math.round(t.power * 0.92);
+          adjustAiRelation(t, -45, true);
           state.aiKills = (state.aiKills || 0) + 1;
-          aiWarLog.unshift(`⚔️ انتصرت على ${t.name} ونهبت ${gGain}🪙!`);
-          if (aiWarLog.length > 20) aiWarLog.pop();
+          pushAiWorldChat(`🔥 ${t.name}: لن ننسى هجومك يا ${state.sultanName}! تحالف [${t.allianceTag}] يستعد للرد!`);
           if (state.aiKills % 3 === 0) triggerLogicalEvent('ai_coalition', t);
-          if (!incomingRaid && Math.random() < 0.50) {
-            const rt1 = Math.round(20 + Math.min(10, (state.buildings.wall || 1))); incomingRaid = { name: `ثأر ${t.name}`, fromX: t.x, fromY: t.y, power: Math.round(t.power * 0.85), timeLeft: rt1, totalTime: rt1 };
-            AudioSys.horn(); showToast(`⚔️ أطلق ${t.name} هجوماً مضاداً للثأر نحو قلعتك!`, 'red');
+          if (!incomingRaid && Math.random() < 0.60) {
+            const allyAvenger = aiCastles.find(o => o.id !== t.id && o.allianceTag === t.allianceTag && o.shieldTimer <= 0 && o.activity !== 'offline' && o.power >= t.power * 0.85);
+            const avenger = allyAvenger || t;
+            const rt1 = Math.round(20 + Math.min(10, (state.buildings.wall || 1)));
+            incomingRaid = { name: allyAvenger ? `ثأر [${t.allianceTag}] (${avenger.name})` : `ثأر ${t.name}`, fromX: avenger.x, fromY: avenger.y, power: Math.round(avenger.power * 0.85), timeLeft: rt1, totalTime: rt1 };
+            AudioSys.horn(); showToast(`⚔️ أطلق ${incomingRaid.name} هجوماً مضاداً نحو قلعتك!`, 'red');
           }
         }
         if (t.eventGroupId) {
@@ -6107,6 +6369,14 @@
       document.getElementById('boostBadge').classList.toggle('hidden', state.eco2xTimer <= 0);
       document.getElementById('chestLabel').textContent = state.chestCd > 0 ? formatRealDuration(Math.ceil(state.chestCd)) : 'هدية';
       document.getElementById('wheelLabel').textContent = state.wheelCd > 0 ? formatRealDuration(Math.ceil(state.wheelCd)) : 'حظ';
+      const evBadgeEl = document.getElementById('eventsReadyBadge');
+      if (evBadgeEl && typeof getEventTabReadyCount === 'function') {
+        const cLvl = (state.buildings && state.buildings.castle) || 1;
+        const evIds = [['daily',1],['vip',1],['carnival',1],['gains',1],['quests',1],['world_events',1],['wheel',3],['daggers',4],['carve',4],['herb',4],['desert_epic',5],['bingo',6],['wishes',6],['soldier_efficiency',1],['desert_domination',1],['ruins_war',7],['arenas',8]];
+        const totalEvReady = evIds.reduce((s, [eid, req]) => s + (cLvl >= req ? getEventTabReadyCount(eid) : 0), 0);
+        if (totalEvReady > 0) { evBadgeEl.textContent = totalEvReady; evBadgeEl.classList.remove('hidden'); }
+        else { evBadgeEl.classList.add('hidden'); }
+      }
       const clLbl = document.getElementById('collectLabel');
       if (clLbl) clLbl.textContent = (state.collectCd || 0) > 0 ? formatRealDuration(Math.ceil(state.collectCd)) : 'جمع';
       document.getElementById('powerRallyBtn').textContent = state.powers.rally > 0 ? `⚡ ${formatRealDuration(Math.ceil(state.powers.rally))}` : (state.powers.rallyCd > 0 ? `⚡ (${formatRealDuration(Math.ceil(state.powers.rallyCd))})` : '⚡ نفير');
@@ -6115,7 +6385,83 @@
 
       worldNodes.forEach(n => { if (n.respawn > 0) n.respawn = Math.max(0, n.respawn - simDt); });
 
-      // Staggered AI Castle Brain (processes 25 castles per 0.6s for 60fps with 180 castles)
+      // Authentic Revenge of Sultans Palace War Tick
+      (function tickPalaceWar() {
+        const pw = state.palaceWar || (state.palaceWar = { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, shieldLeft: 0, towerBombCd: 8, aiRallyCd: 25, warPoints: 0, claimedChests: [] });
+        const throneNode = worldNodes.find(n => n.id === 'royal_throne');
+        const pwBanner = document.getElementById('palaceWarBanner');
+        if (pw.phase === 'protected') {
+          pw.shieldLeft = Math.max(0, (pw.shieldLeft || 0) - simDt);
+          if (pw.shieldLeft <= 0) {
+            pw.phase = 'open';
+            pw.holderType = 'none';
+            pw.holderName = 'حرس العرش المحايد';
+            state.isKing = false;
+            throneOwnerName = null;
+            if (throneNode) { throneNode.power = 3800; throneNode.hp = 100; }
+            pushAiWorldChat('⚔️ انتهت حماية القصر الملكي! بدأت حرب العرش الجديدة الآن!');
+            showToast('👑 انتهت حماية القصر الملكي وفتحت حرب العرش من جديد!', 'amber');
+          }
+        } else if (pw.phase === 'occupying') {
+          pw.occupyTimeLeft = Math.max(0, (pw.occupyTimeLeft || 0) - simDt);
+          pw.towerBombCd = (pw.towerBombCd || 8) - simDt;
+          if (pw.towerBombCd <= 0) {
+            pw.towerBombCd = 8;
+            const towers = worldNodes.filter(n => n.type === 'tower');
+            const enemyTowers = pw.holderType === 'player' ? towers.filter(tw => !tw.ownedByPlayer).length : towers.filter(tw => tw.ownedByPlayer).length;
+            if (enemyTowers > 0) {
+              const dmg = Math.round((pw.holderPower || 2000) * (0.03 * enemyTowers));
+              pw.holderPower = Math.max(400, (pw.holderPower || 2000) - dmg);
+              if (throneNode) throneNode.power = pw.holderPower;
+              explosions.push({ x: THRONE_X, y: THRONE_Y, life: 0.7 });
+              if (pw.holderType === 'player' && !activePanel) {
+                showToast(`🗼 ${enemyTowers} أبراج معادية قصفت القصر (-${dmg.toLocaleString()} حامية)!`, 'red');
+              }
+            }
+          }
+          if (pw.holderType === 'player') {
+            pw.aiRallyCd = (pw.aiRallyCd || 25) - simDt;
+            if (pw.aiRallyCd <= 0) {
+              pw.aiRallyCd = 28;
+              const challenger = aiCastles.find(c => c.shieldTimer <= 0 && c.activity !== 'offline' && c.power > 900);
+              if (challenger && throneNode) {
+                const d = Math.hypot(THRONE_X - challenger.x, THRONE_Y - challenger.y);
+                aiMarches.push({ from: challenger, target: throneNode, progress: 0, duration: Math.max(5.0, d / 130), returning: false, color: '#ef4444' });
+                pushAiWorldChat(`⚔️ ${challenger.name} حشد جيشه نحو القصر الملكي لانتزاع العرش!`);
+              }
+            }
+            pw.warPoints = (pw.warPoints || 0) + simDt * 4;
+          }
+          if (pw.occupyTimeLeft <= 0) {
+            pw.phase = 'protected';
+            pw.shieldLeft = 600;
+            if (pw.holderType === 'player') {
+              state.isKing = true;
+              throneOwnerName = state.sultanName;
+              pw.warPoints = (pw.warPoints || 0) + 500;
+              AudioSys.victory();
+              pushAiWorldChat(`👑 المجد للسلطان ${state.sultanName}! تُوّج ملكاً رسمياً على السيرفر!`);
+              showToast('👑 اكتمل التتويج الرسمي! أصبحت ملك السيرفر (+40% هجوم +500 نقطة حرب القصر)!', 'amber');
+            } else {
+              state.isKing = false;
+              throneOwnerName = pw.holderName;
+              pushAiWorldChat(`👑 تُوّج ${pw.holderName} ملكاً مؤقتاً على السيرفر!`);
+            }
+            if (activePanel === 'palace') renderDrawer();
+          }
+        }
+        if (pwBanner) {
+          if (currentView === 'map' && pw.phase === 'occupying' && !incomingRaid && !activePanel) {
+            const pct = Math.min(100, Math.max(0, Math.round((1 - pw.occupyTimeLeft / Math.max(1, pw.occupyTotalTime || 180)) * 100)));
+            pwBanner.classList.remove('hidden');
+            pwBanner.innerHTML = `<div class="flex items-center justify-between gap-2 font-black text-yellow-200"><span>👑 قصر: ${pw.holderName}</span><span class="text-emerald-300 tabular-nums">${formatRealDuration(Math.ceil(pw.occupyTimeLeft))}</span></div><div class="w-full h-1.5 rounded-full bg-stone-800 mt-1 overflow-hidden"><div class="h-full bg-yellow-400" style="width:${pct}%"></div></div>`;
+          } else {
+            pwBanner.classList.add('hidden');
+          }
+        }
+      })();
+
+      // Staggered Human-Like AI Brain (processes 25 castles per 0.6s for 60fps with 180 castles)
       aiTickTimer += simDt;
       if (aiTickTimer >= 0.6) {
         aiTickTimer = 0;
@@ -6124,29 +6470,70 @@
           const ai = aiCastles[(aiCursor + k) % aiCastles.length];
           if (ai.shieldTimer > 0) ai.shieldTimer = Math.max(0, ai.shieldTimer - 4.2);
           if (ai.tradeCd > 0) ai.tradeCd = Math.max(0, ai.tradeCd - 4.2);
-          // Logical AI growth & smart recovery
-          const grow = ai.personality === 'trader' ? 1.005 : (ai.personality === 'expansionist' ? 1.007 : 1.004);
-          if (ai.power < 85000 && Math.random() < 0.40) ai.power = Math.round(ai.power * grow + 3);
-          // Any smart AI raises shield when weakened
+          if (ai.chatCd > 0) ai.chatCd = Math.max(0, ai.chatCd - 4.2);
+
+          // Realistic human player activity schedule (online, farming, warring, rebuilding, offline)
+          ai.activityTimer = (ai.activityTimer || 60) - 4.2;
+          if (ai.activityTimer <= 0) {
+            ai.activityTimer = 45 + Math.random() * 110;
+            const pool = ai.personality === 'trader'
+              ? ['farming', 'farming', 'online', 'rebuilding', 'offline']
+              : (ai.personality === 'aggressive'
+                ? ['warring', 'online', 'farming', 'rebuilding', 'offline']
+                : (ai.personality === 'expansionist'
+                  ? ['warring', 'rebuilding', 'online', 'farming', 'offline']
+                  : ['online', 'rebuilding', 'farming', 'offline']));
+            ai.activity = pool[Math.floor(Math.random() * pool.length)];
+          }
+
+          // Active AI players grow & upgrade castles realistically
+          if (ai.activity !== 'offline') {
+            const grow = ai.personality === 'trader' ? 1.005 : (ai.personality === 'expansionist' ? 1.007 : 1.004);
+            if (ai.power < 95000 && Math.random() < 0.42) ai.power = Math.round(ai.power * grow + 4);
+            const nextLvlReq = Math.round(140 * Math.pow(1.22, ai.castleLvl));
+            if (ai.activity === 'rebuilding' && ai.castleLvl < 25 && ai.power > nextLvlReq && Math.random() < 0.08) {
+              ai.castleLvl++;
+              ai.icon = ai.castleLvl >= 16 ? '🏯' : '🏰';
+              if (ai.chatCd <= 0 && Math.random() < 0.35) {
+                ai.chatCd = 180;
+                pushAiWorldChat(`🏰 ${ai.name}: طوّرت قلعتي الآن إلى مستوى ${ai.castleLvl}!`);
+              }
+            }
+          }
+
+          // Smart Peace Shield logic when weakened or under threat
           const minSafePwr = (ai.castleLvl || 1) * 240;
           if ((ai.hp < 75 || (ai.personality === 'defensive' && ai.power < minSafePwr)) && ai.shieldTimer <= 0) {
-            ai.shieldTimer = 1200; ai.hp = 100;
+            ai.shieldTimer = 900; ai.hp = 100;
+            if (ai.chatCd <= 0 && Math.random() < 0.25) {
+              ai.chatCd = 180;
+              pushAiWorldChat(`🛡️ ${ai.name}: فعّلت درع الحماية لإعادة تنظيم جيشي.`);
+            }
           }
-          // Smart AI Launches Marches on World Map
-          if (aiMarches.length < 12 && ai.shieldTimer <= 0 && Math.random() < (ai.personality === 'aggressive' ? 0.18 : (ai.personality === 'expansionist' ? 0.15 : 0.08))) {
+
+          // Occasional friendly tribute/warning from allies
+          if ((ai.relation || 0) >= 35 && ai.activity === 'online' && ai.chatCd <= 0 && Math.random() < 0.025) {
+            ai.chatCd = 240;
+            state.gold += 45; state.food += 45;
+            pushAiWorldChat(`🤝 حليفك ${ai.name} أرسل لك قافلة دعم (+45🪙 +45🌾)!`);
+          }
+
+          // Online/Farming/Warring AI launches smart marches
+          const activeChance = ai.activity === 'offline' ? 0 : (ai.activity === 'warring' ? 0.22 : (ai.activity === 'farming' ? 0.14 : 0.10));
+          if (aiMarches.length < 14 && ai.shieldTimer <= 0 && Math.random() < activeChance) {
             let target = null;
-            if (ai.personality === 'expansionist') {
+            if (ai.activity === 'farming' || ai.personality === 'trader') {
+              const oases = worldNodes.filter(n => n.type === 'oasis' && n.respawn <= 0 && Math.hypot(n.x - ai.x, n.y - ai.y) < 900);
+              if (oases.length > 0) target = oases[Math.floor(Math.random() * oases.length)];
+            } else if (ai.personality === 'expansionist') {
               const throne = worldNodes.find(n => n.id === 'royal_throne');
               if (throne && ai.power > throne.power * 0.92 && Math.random() < 0.35) target = throne;
-              else {
-                const monsters = worldNodes.filter(n => (n.type === 'monster' || n.type === 'boss') && n.respawn <= 0 && n.power < ai.power * 0.95 && Math.hypot(n.x - ai.x, n.y - ai.y) < 900);
-                if (monsters.length > 0) target = monsters[Math.floor(Math.random() * monsters.length)];
-              }
-            } else if (ai.personality === 'trader') {
-              const oases = worldNodes.filter(n => n.type === 'oasis' && n.respawn <= 0 && Math.hypot(n.x - ai.x, n.y - ai.y) < 850);
-              if (oases.length > 0) target = oases[Math.floor(Math.random() * oases.length)];
             }
-            if (!target) {
+            if (!target && (ai.activity === 'warring' || ai.personality === 'expansionist')) {
+              const monsters = worldNodes.filter(n => (n.type === 'monster' || n.type === 'boss') && n.respawn <= 0 && n.power < ai.power * 0.95 && Math.hypot(n.x - ai.x, n.y - ai.y) < 900);
+              if (monsters.length > 0 && Math.random() < 0.55) target = monsters[Math.floor(Math.random() * monsters.length)];
+            }
+            if (!target && ai.activity !== 'farming') {
               const cand = aiCastles.filter(o => o.id !== ai.id && o.shieldTimer <= 0 && o.allianceTag !== ai.allianceTag && o.power < ai.power * 0.95 && Math.hypot(o.x - ai.x, o.y - ai.y) < 950);
               if (cand.length > 0) {
                 cand.sort((a, b) => a.power - b.power);
@@ -6159,6 +6546,7 @@
                 from: ai, target,
                 progress: 0,
                 duration: Math.max(4.0, d / 115),
+                returning: false,
                 color: ai.persColor
               });
             }
@@ -6167,13 +6555,23 @@
         aiCursor = (aiCursor + batch) % aiCastles.length;
       }
 
-      // Update AI Marches
+      // Update AI Marches (with realistic return marches!)
       for (let i = aiMarches.length - 1; i >= 0; i--) {
         const am = aiMarches[i];
         am.progress += simDt;
         if (am.progress >= am.duration) {
-          resolveAIMarch(am);
-          aiMarches.splice(i, 1);
+          if (!am.returning) {
+            resolveAIMarch(am);
+            if (am.from && am.from.isAI && !am.isAlly) {
+              am.returning = true;
+              am.progress = 0;
+              am.duration = Math.max(3.5, am.duration * 0.85);
+            } else {
+              aiMarches.splice(i, 1);
+            }
+          } else {
+            aiMarches.splice(i, 1);
+          }
         }
       }
 
@@ -6376,8 +6774,9 @@
       const raidSpeedup = (awayRatio >= 0.45 && (state.powers.shield || 0) <= 0) ? 1.55 : 1.0;
       raidTimer -= simDt * raidSpeedup;
       if (raidTimer <= 0 && !incomingRaid && getTotalPower() > 380) {
-        const agg = aiCastles.filter(c => c.personality === 'aggressive' && c.shieldTimer <= 0);
-        const pool = agg.length > 0 ? agg : aiCastles.filter(c => c.shieldTimer <= 0);
+        const enemies = aiCastles.filter(c => c.activity !== 'offline' && c.shieldTimer <= 0 && (c.relation || 0) <= -15);
+        const agg = aiCastles.filter(c => c.activity !== 'offline' && c.personality === 'aggressive' && c.shieldTimer <= 0 && (c.relation || 0) < 25);
+        const pool = enemies.length > 0 ? enemies : (agg.length > 0 ? agg : aiCastles.filter(c => c.activity !== 'offline' && c.shieldTimer <= 0 && (c.relation || 0) < 25));
         const raider = pool[Math.floor(Math.random() * pool.length)];
         const diffScale = 0.78 + Math.min(0.45, (state.buildings.castle - 1) * 0.04 + (state.aiKills || 0) * 0.025) + Math.random() * 0.28;
         incomingRaid = {
@@ -6429,6 +6828,7 @@
                   <div class="flex items-center gap-1 shrink-0">
                     ${outCnt > 0 ? `<button onclick="recallAllMarches()" class="px-1.5 py-0.5 rounded bg-amber-700 hover:bg-amber-600 text-white font-black text-[9px]">↩️ (${outCnt})</button>` : ''}
                     ${!shielded ? `<button onclick="document.getElementById('powerShieldBtn').click()" class="px-1.5 py-0.5 rounded bg-sky-700 hover:bg-sky-600 text-white font-black text-[9px]">🛡️</button>` : ''}
+                    ${!shielded ? `<button onclick="quickActivateRaidShield()" class="px-1.5 py-0.5 rounded bg-sky-700 hover:bg-sky-600 text-white font-black text-[9px]" title="تفعيل درع سريع">🛡️</button>` : ''}
                     ${incomingRaid.fromX ? `<button onclick="openMapView(${incomingRaid.fromX}, ${incomingRaid.fromY})" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold text-[9px]">📍</button>` : ''}
                   </div>
                 </div>
@@ -6665,10 +7065,35 @@
         return;
       }
       if (target.id === 'royal_throne') {
+        const pw = state.palaceWar;
+        if (pw && pw.phase === 'protected') return;
+        if (pw && pw.phase === 'occupying' && pw.holderType === 'player') {
+          if (attacker.power > (pw.holderPower || 2000) * 1.05) {
+            pw.holderType = 'ai';
+            pw.holderName = attacker.name;
+            pw.holderPower = Math.round(attacker.power * 0.9);
+            pw.occupyTimeLeft = 180;
+            pw.occupyTotalTime = 180;
+            throneOwnerName = `${attacker.name} (يحتل القصر)`;
+            target.power = pw.holderPower;
+            pushAiWorldChat(`🔥 انتزع ${attacker.name} القصر الملكي منك! أرسل جيشك لاستعادته!`);
+            showToast(`⚠️ انتزع ${attacker.name} احتلال القصر الملكي!`, 'red');
+          } else {
+            pw.holderPower = Math.max(500, Math.round((pw.holderPower || 2000) - attacker.power * 0.22));
+            pw.warPoints = (pw.warPoints || 0) + 90;
+            target.power = pw.holderPower;
+            showToast(`🛡️ صدّت حاميتك بالقصر هجوم ${attacker.name} (+90 نقطة)!`, 'emerald');
+          }
+          return;
+        }
         if (!state.isKing && attacker.power > target.power * 0.85) {
-          throneOwnerName = attacker.name;
-          aiWarLog.unshift(`👑 سيطر ${attacker.name} على عرش المملكة!`);
-          if (aiWarLog.length > 20) aiWarLog.pop();
+          if (pw) {
+            pw.phase = 'occupying'; pw.holderType = 'ai'; pw.holderName = attacker.name;
+            pw.holderPower = Math.round(attacker.power * 0.9); pw.occupyTimeLeft = 180; pw.occupyTotalTime = 180;
+            target.power = pw.holderPower;
+          }
+          throneOwnerName = `${attacker.name} (يحتل القصر)`;
+          pushAiWorldChat(`👑 سيطر ${attacker.name} على القصر الملكي وبدأ عداد التتويج!`);
         }
         return;
       }
@@ -7062,13 +7487,15 @@
           ctx.globalAlpha = 1;
         }
 
-        // AI Marches
+        // AI Marches (Outbound Attack/Gather & Return with Loot)
         aiMarches.forEach(am => {
           const t = Math.min(1, am.progress / am.duration);
-          const mx = am.from.x + (am.target.x - am.from.x) * t, my = am.from.y + (am.target.y - am.from.y) * t;
-          ctx.setLineDash([5, 5]); ctx.strokeStyle = am.color; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(am.from.x, am.from.y); ctx.lineTo(am.target.x, am.target.y); ctx.stroke();
-          ctx.setLineDash([]); ctx.font = '15px sans-serif'; ctx.fillText('⚔️', mx, my + 5);
+          const sx = am.returning ? am.target.x : am.from.x, sy = am.returning ? am.target.y : am.from.y;
+          const ex = am.returning ? am.from.x : am.target.x, ey = am.returning ? am.from.y : am.target.y;
+          const mx = sx + (ex - sx) * t, my = sy + (ey - sy) * t;
+          ctx.setLineDash([5, 5]); ctx.strokeStyle = am.returning ? '#34d399' : am.color; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.setLineDash([]); ctx.font = '14px sans-serif'; ctx.fillText(am.returning ? '💰' : '⚔️', mx, my + 5);
         });
 
         // Player Marches (Outbound Attack/Gather & Green Returning Lines like Revenge of Sultans)
@@ -7298,7 +7725,24 @@
     // ==========================================
     // 9. HUD & ACTION HANDLERS
     // ==========================================
+    function ensureDevModeFree() {
+      if (!state || !state.devMode) return;
+      const BIG = 999999999;
+      const keys = ['gold','food','wood','iron','gems','starStones','goldenCrystal','amber','shackles','granite','fertilizer','battleCoins','goldenElixir','flameEssence','refineScrolls','enhanceEssence','steel','lockStones','contractStones','wishStones','superEnergy','rubies','warSeals'];
+      for (const k of keys) { if ((state[k] || 0) < BIG) state[k] = BIG; }
+      if ((state.energy || 0) < 9999) state.energy = 9999;
+      if ((state.vipLevel || 1) < 15) state.vipLevel = 15;
+      if ((state.vipPts || 0) < 999999) state.vipPts = 999999;
+      if ((state.vipActiveTimer || 0) < 86400) state.vipActiveTimer = 86400;
+      if (state.alliance && (state.alliance.honor || 0) < BIG) state.alliance.honor = BIG;
+      state.bag = state.bag || {};
+      for (const bk of ['speed_build','speed_march','vip_time','efficiency_medal','gold_pack','food_pack','shield_item','star_chest']) {
+        if ((state.bag[bk] || 0) < 999) state.bag[bk] = 999;
+      }
+    }
+
     function renderHUD() {
+      ensureDevModeFree();
       const clkEl = document.getElementById('realClockBadge');
       if (clkEl) { const d = new Date(); clkEl.textContent = `🕒 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`; }
       const tp = getTotalPower();
@@ -7306,6 +7750,7 @@
       document.getElementById('castleLvlBadge').textContent = state.buildings.castle;
       document.getElementById('castleTierBadge').textContent = getCastleTierName(state.buildings.castle);
       document.getElementById('throneKingBadge').classList.toggle('hidden', !state.isKing);
+      const devHud = document.getElementById('devHudBadge'); if (devHud) devHud.classList.toggle('hidden', !state.devMode);
       document.getElementById('svipBadge').textContent = `${(state.vipLevel || 1) >= 15 ? 'SVIP' + (state.svip || 1) : 'VIP' + (state.vipLevel || 1)}${(state.vipActiveTimer || 0) > 0 ? '⚡' : ''}`;
       document.getElementById('powerBadge').textContent = `⚔️ ${tp.toLocaleString()}`;
       const plEl = document.getElementById('princeLvlBadge');
@@ -10020,9 +10465,13 @@
     document.getElementById('tradePactBtn').addEventListener('click', () => {
       if (!selectedMapNode || !selectedMapNode.isAI) return;
       if (selectedMapNode.tradeCd > 0) return showToast(`التجارة متاحة بعد ${Math.ceil(selectedMapNode.tradeCd)}ث!`, 'amber');
+      const wasHostile = (selectedMapNode.relation || 0) <= -20;
       selectedMapNode.tradeCd = 45;
-      state.gold += 120; state.food += 80; AudioSys.coins();
-      showToast(`🤝 أبرمت معاهدة تجارة مع ${selectedMapNode.name}: +120🪙 +80🌾!`, 'emerald');
+      adjustAiRelation(selectedMapNode, 30, true);
+      const gR = wasHostile ? 60 : 120, fR = wasHostile ? 40 : 80;
+      state.gold += gR; state.food += fR; AudioSys.coins();
+      pushAiWorldChat(`🤝 ${selectedMapNode.name}: تم توقيع اتفاقية سلام وتجارة مع السلطان ${state.sultanName}!`);
+      showToast(`🤝 ${wasHostile ? 'هدأت التوتر وأبرمت سلاماً' : 'أبرمت معاهدة تجارة'} مع ${selectedMapNode.name}: +${gR}🪙 +${fR}🌾!`, 'emerald');
       document.getElementById('attackModal').classList.add('hidden');
       document.getElementById('attackModal').classList.remove('flex');
       renderHUD();
@@ -10034,6 +10483,10 @@
       state.gold -= 180;
       selectedMapNode.sabotaged = true;
       selectedMapNode.power = Math.max(50, Math.round(selectedMapNode.power * 0.85));
+      if (selectedMapNode.isAI) {
+        adjustAiRelation(selectedMapNode, -25, true);
+        pushAiWorldChat(`🧨 ${selectedMapNode.name}: تم رصد مخربين قرب أسوارنا! سنرد بقوة!`);
+      }
       AudioSys.clash();
       showToast('🧨 نجح التخريب! انخفضت قوة دفاع العدو بنسبة 15%!', 'emerald');
       openAttackModal(selectedMapNode); renderHUD();
@@ -10162,6 +10615,15 @@
       if (musB) { musB.textContent = st.music ? 'مفعلة' : 'متوقفة'; musB.className = st.music ? 'text-emerald-300' : 'text-red-400'; }
       if (fxB) { fxB.textContent = st.lowFx ? 'موفرة' : 'عالية'; fxB.className = st.lowFx ? 'text-sky-300' : 'text-amber-300'; }
       if (raidB) { raidB.textContent = st.raidAlerts !== false ? 'مفعل' : 'صامت'; raidB.className = st.raidAlerts !== false ? 'text-emerald-300' : 'text-stone-400'; }
+      const devBadge = document.getElementById('devModeBadge');
+      const devLocked = document.getElementById('devLockedBox');
+      const devActive = document.getElementById('devActiveControls');
+      if (devBadge) {
+        devBadge.textContent = state.devMode ? 'مفعل (مجاني ♾️)' : 'غير مفعل';
+        devBadge.className = state.devMode ? 'text-[10px] font-extrabold text-emerald-300' : 'text-[10px] font-bold text-stone-400';
+      }
+      if (devLocked) devLocked.classList.toggle('hidden', !!state.devMode);
+      if (devActive) devActive.classList.toggle('hidden', !state.devMode);
     }
     document.getElementById('settingsBtn').addEventListener('click', () => {
       document.getElementById('sultanNameInput').value = state.sultanName;
@@ -10174,6 +10636,45 @@
     document.getElementById('closeSettingsBtn').addEventListener('click', () => {
       document.getElementById('settingsModal').classList.add('hidden');
       document.getElementById('settingsModal').classList.remove('flex');
+    });
+    function tryActivateDevCode() {
+      const inp = document.getElementById('devCodeInput');
+      const code = (inp ? inp.value : '').trim();
+      if (code === '2006') {
+        state.devMode = true;
+        localStorage.setItem('sultans_dev_mode_2006', '1');
+        ensureDevModeFree();
+        if (inp) inp.value = '';
+        syncSettingsUI(); renderHUD(); saveState(false);
+        AudioSys.victory();
+        showToast('🛠️ تم تفعيل وضع المطور (2006)! كل شيء مجاني الآن للتجربة.', 'emerald');
+      } else {
+        AudioSys.error();
+        showToast('❌ كود المطور غير صحيح!', 'red');
+      }
+    }
+    document.getElementById('activateDevCodeBtn').addEventListener('click', tryActivateDevCode);
+    document.getElementById('devCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryActivateDevCode(); });
+    document.getElementById('devRefillBtn').addEventListener('click', () => {
+      ensureDevModeFree();
+      state.chestCd = 0; state.wheelCd = 0; state.collectCd = 0; state.patrolCd = 0; state.arenaCd = 0; state.wishCd = 0; state.fountainCd = 0;
+      if (state.powers) { state.powers.rallyCd = 0; state.powers.barrageCd = 0; state.powers.shieldCd = 0; }
+      renderHUD(); saveState(false); AudioSys.coins();
+      showToast('♾️ تم شحن جميع الموارد وتصفير التبريدات!', 'emerald');
+    });
+    document.getElementById('devFinishQueuesBtn').addEventListener('click', () => {
+      if (state.queues.build) { state.queues.build.left = 0; state.queues.build.endsAt = Date.now() - 1000; }
+      if (state.queues.train) { state.queues.train.left = 0; state.queues.train.endsAt = Date.now() - 1000; }
+      if (state.queues.research) { state.queues.research.left = 0; state.queues.research.endsAt = Date.now() - 1000; }
+      if (Array.isArray(marches)) marches.forEach(m => { m.left = 0; });
+      renderHUD(); renderDrawer(); saveState(false); AudioSys.victory();
+      showToast('⚡ تم إنهاء جميع الطوابير والمسيرات فوراً!', 'emerald');
+    });
+    document.getElementById('devDisableBtn').addEventListener('click', () => {
+      state.devMode = false;
+      localStorage.removeItem('sultans_dev_mode_2006');
+      syncSettingsUI(); renderHUD(); saveState(false);
+      showToast('🛑 تم إيقاف وضع المطور.', 'amber');
     });
     document.getElementById('saveSultanNameBtn').addEventListener('click', () => {
       const v = document.getElementById('sultanNameInput').value.trim();
@@ -10585,6 +11086,44 @@
       showToast('🎖️ تم تعيين المنصب الملكي وتفعيل مكافأته!', 'emerald');
     }
 
+    window.claimPalaceWarChest = (cid) => {
+      const pw = state.palaceWar;
+      if (!pw) return;
+      const defs = {
+        pw1: { req: 250, g: 600, gm: 15, steel: 20 },
+        pw2: { req: 700, g: 1400, gm: 35, lock: 2 },
+        pw3: { req: 1400, g: 2800, gm: 75, crystal: 6 }
+      };
+      const d = defs[cid];
+      if (!d || (pw.claimedChests || []).includes(cid) || (pw.warPoints || 0) < d.req) return;
+      pw.claimedChests = pw.claimedChests || [];
+      pw.claimedChests.push(cid);
+      state.gold += d.g; state.gems += d.gm;
+      if (d.steel) state.steel = (state.steel || 0) + d.steel;
+      if (d.lock) state.lockStones = (state.lockStones || 0) + d.lock;
+      if (d.crystal) state.goldenCrystal = (state.goldenCrystal || 0) + d.crystal;
+      AudioSys.victory();
+      showToast('🎁 تم استلام صندوق حرب القصر الملكي!', 'amber');
+      renderHUD(); renderDrawer();
+    };
+    window.quickActivateRaidShield = () => {
+      if ((state.powers.shield || 0) > 0) return showToast('🛡️ درع السلام مفعل بالفعل!', 'emerald');
+      if ((state.bag.shield_item || 0) > 0) {
+        state.bag.shield_item--;
+        state.powers.shield = 120;
+        AudioSys.victory();
+        showToast('🛡️ تم تفعيل درع السلام من الحقيبة فوراً!', 'emerald');
+        renderHUD();
+      } else if (state.gems >= 60) {
+        state.gems -= 60;
+        state.powers.shield = 120;
+        AudioSys.victory();
+        showToast('🛡️ تم تفعيل درع السلام (60💎)!', 'emerald');
+        renderHUD();
+      } else {
+        showToast('تحتاج 60💎 أو درع حماية في الحقيبة!', 'red');
+      }
+    };
     function activateRoyalDecree(id) {
       if (!state.isKing) return showToast('🔒 يجب أن تكون سلطان المملكة (صاحب العرش) لتفعيل المراسيم!', 'red');
       const nowSec = Math.floor(Date.now() / 1000);
