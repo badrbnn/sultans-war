@@ -23,6 +23,16 @@
     .subtab-btn.active { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border-color: #fbbf24; }
     canvas { touch-action: none; display: block; width: 100%; height: 100%; cursor: grab; }
     canvas:active { cursor: grabbing; }
+    button { transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease; }
+    button:active:not(:disabled) { transform: scale(0.95); }
+    @keyframes panelSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .drawer-anim { animation: panelSlideUp 0.16s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
+    .panel-solid { background: #140e09; }
+    .hud-fade { transition: opacity 0.18s ease, transform 0.18s ease; }
+    .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: scale(0.97); }
   </style>
 </head>
 <body class="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#120d08] text-amber-50">
@@ -94,7 +104,7 @@
     <div id="raidBanner" class="hidden absolute top-1.5 left-1/2 -translate-x-1/2 z-[15] w-auto max-w-[240px] sm:max-w-[300px] rounded-xl bg-gradient-to-b from-red-950/92 via-stone-950/92 to-red-950/92 border border-red-500/75 shadow-xl px-2 py-1 backdrop-blur-md"></div>
 
     <!-- LEFT FLOATING ICONS + INTERACTIVE MINI-MAP -->
-    <div class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 sm:gap-1.5 z-10 max-w-[46vw]">
+    <div id="leftFloatingHud" class="hud-fade absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 sm:gap-1.5 z-10 max-w-[46vw]">
       <div class="flex gap-1.5">
         <div class="flex flex-col gap-1 sm:gap-1.5">
           <button id="wheelBtn" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl glass flex flex-col items-center justify-center text-xs sm:text-sm hover:scale-105 transition shadow-lg border-emerald-500/50" title="عجلة الحظ">
@@ -119,7 +129,7 @@
     </div>
 
     <!-- RIGHT FLOATING ICONS + ZOOM CONTROLS -->
-    <div class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col gap-1 sm:gap-1.5 z-10 items-end">
+    <div id="rightFloatingHud" class="hud-fade absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col gap-1 sm:gap-1.5 z-10 items-end">
       <div class="flex gap-1">
         <button id="buildDockBtn" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl glass flex flex-col items-center justify-center text-xs sm:text-sm hover:scale-105 transition shadow-lg" title="البناء (18 مبنى)">
           <span>🔨</span><span class="text-[7px] sm:text-[8px] font-bold text-amber-200">بناء</span>
@@ -149,13 +159,13 @@
     </div>
 
     <!-- CITY RECENTER PILL (Visible in City Mode) -->
-    <div id="cityNavBar" class="absolute bottom-11 sm:bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 sm:gap-2 bg-stone-950/85 px-2.5 sm:px-3 py-1 rounded-full border border-amber-700/50 shadow-lg text-[10px] sm:text-[11px] whitespace-nowrap max-w-[94vw]">
-      <span class="hidden sm:inline text-amber-300/80 font-bold">اسحب أو كبّر للتنقل داخل القلعة</span>
-      <button id="cityRecenterBtn" class="px-2 py-0.5 rounded-full bg-amber-700 hover:bg-amber-600 text-white text-[10px] font-extrabold">🏰 توسيط القلعة</button>
+    <div id="cityNavBar" class="hud-fade absolute bottom-12 sm:bottom-11 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-stone-950/90 backdrop-blur-md px-2.5 py-1 rounded-full border border-amber-700/50 shadow-lg text-[10px] sm:text-[11px] whitespace-nowrap max-w-[94vw]">
+      <button id="cityRecenterBtn" class="px-2.5 py-0.5 rounded-full bg-amber-700 hover:bg-amber-600 text-white text-[10px] font-extrabold">🏰 توسيط</button>
+      <button onclick="openDrawer('buildings')" class="px-2.5 py-0.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-extrabold">🔨 ترقية سريعة</button>
     </div>
 
     <!-- MAP COORDINATES, RECENTER, TELEPORT & SEARCH BAR (Visible in Map Mode) -->
-    <div id="mapCoordsBar" class="hidden absolute bottom-11 sm:bottom-12 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-stone-950/92 px-2 sm:px-2.5 py-1 rounded-full border border-amber-700/60 shadow-xl text-xs whitespace-nowrap max-w-[95vw] overflow-x-auto no-scrollbar">
+    <div id="mapCoordsBar" class="hud-fade hidden absolute bottom-12 sm:bottom-11 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-stone-950/92 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-full border border-amber-700/60 shadow-xl text-xs whitespace-nowrap max-w-[95vw] overflow-x-auto no-scrollbar">
       <button id="recenterBtn" class="px-2 py-0.5 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-300 text-[10px] font-bold shrink-0">🏰 قلعتي</button>
       <button id="coordsJumpBtn" title="انتقال بالإحداثيات أو نقل القلعة" class="px-2 py-0.5 rounded-full bg-stone-900 hover:bg-stone-800 border border-amber-700/50 font-bold text-amber-100 text-[10px] shrink-0">📍 <span id="coordX">2400</span>,<span id="coordY">1800</span> <span id="mapZoneBadge" class="text-amber-400 font-normal">• الوسط</span></button>
       <button id="mapSearchBtn" class="px-2 py-0.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">🔎 بحث موارد/وحوش</button>
@@ -166,7 +176,7 @@
     </div>
 
     <!-- ACTIVE QUEST TRACKER + CHAT TICKER -->
-    <div class="absolute bottom-1.5 left-2 right-2 z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-1 pointer-events-none">
+    <div id="bottomQuestHud" class="hud-fade absolute bottom-1.5 left-2 right-2 z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-1 pointer-events-none">
       <button id="activeQuestPill" class="pointer-events-auto flex items-center gap-1.5 bg-stone-950/90 hover:bg-stone-900 px-2.5 py-1 rounded-xl border border-amber-500/50 text-[11px] font-bold text-amber-200 shadow-lg truncate max-w-full sm:max-w-xs">
         <span class="text-amber-400 font-black">!</span>
         <span id="activeQuestText" class="truncate">طوّر القلعة السحرية للمستوى 2</span>
@@ -177,14 +187,14 @@
       </div>
     </div>
 
-    <!-- DEDICATED CONTEXT DRAWER -->
-    <div id="contextDrawer" class="hidden absolute bottom-1.5 sm:bottom-3 left-1/2 -translate-x-1/2 w-[97%] sm:w-[94%] max-w-2xl max-h-[82dvh] sm:max-h-[80dvh] glass rounded-2xl border border-amber-500/60 shadow-2xl z-20 flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-3 sm:px-3.5 py-2 bg-stone-950/95 border-b border-amber-800/50 shrink-0">
-        <h2 id="drawerTitle" class="font-extrabold text-xs sm:text-sm text-amber-200 flex items-center gap-1.5 truncate">القائمة</h2>
-        <button id="closeDrawerBtn" class="w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 text-sm font-bold shrink-0">✕</button>
+    <!-- DEDICATED FULLSCREEN CONTEXT PANEL -->
+    <div id="contextDrawer" class="hidden drawer-anim fixed inset-0 sm:inset-auto sm:top-4 sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 w-full sm:w-[94%] sm:max-w-2xl h-[100dvh] sm:h-auto panel-solid sm:rounded-2xl sm:border sm:border-amber-500/60 shadow-2xl z-40 flex flex-col overflow-hidden">
+      <div id="drawerHeaderBar" style="padding-top: max(0.65rem, env(safe-area-inset-top));" class="flex items-center justify-between px-3.5 pb-2.5 bg-stone-950 border-b border-amber-800/50 shrink-0 cursor-grab active:cursor-grabbing">
+        <h2 id="drawerTitle" class="font-extrabold text-sm sm:text-base text-amber-200 flex items-center gap-1.5 truncate">القائمة</h2>
+        <button id="closeDrawerBtn" class="px-3 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-extrabold shrink-0 flex items-center gap-1 border border-amber-700/40">✕ إغلاق</button>
       </div>
-      <div id="drawerSubTabs" class="hidden px-2.5 sm:px-3 py-1.5 bg-stone-950/70 border-b border-amber-900/40 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0 snap-x"></div>
-      <div id="drawerBody" style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch;" class="p-2.5 sm:p-3 pb-4 overflow-y-auto space-y-2 flex-1"></div>
+      <div id="drawerSubTabs" class="hidden px-3 py-2 bg-stone-950/90 border-b border-amber-900/40 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0 snap-x"></div>
+      <div id="drawerBody" style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: max(1.5rem, env(safe-area-inset-bottom));" class="p-3 sm:p-4 overflow-y-auto space-y-2.5 flex-1 min-h-0"></div>
     </div>
   </main>
 
@@ -217,12 +227,12 @@
   </footer>
 
   <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="fixed bottom-[64px] sm:bottom-[60px] right-2 sm:right-3 z-50 flex flex-col items-end gap-1 pointer-events-none w-[68vw] sm:w-auto max-w-[235px] sm:max-w-[290px]"></div>
+  <div id="toastContainer" class="fixed top-14 sm:top-auto sm:bottom-[64px] right-2 sm:right-3 z-[70] flex flex-col items-end gap-1 pointer-events-none w-[74vw] sm:w-auto max-w-[260px] sm:max-w-[300px]"></div>
 
   <!-- TARGET ATTACK & ESPIONAGE MODAL -->
-  <div id="attackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-3">
-    <div class="glass rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-3.5 sm:p-4 border border-amber-500/50 shadow-2xl space-y-2.5">
-      <div class="flex items-center justify-between border-b border-amber-900/50 pb-2">
+  <div id="attackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-0 sm:p-4">
+    <div class="drawer-anim panel-solid w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] sm:max-w-md rounded-none sm:rounded-2xl sm:border sm:border-amber-500/50 shadow-2xl flex flex-col overflow-hidden">
+      <div style="padding-top: max(0.75rem, env(safe-area-inset-top));" class="flex items-center justify-between border-b border-amber-900/50 px-3.5 pb-2.5 bg-stone-950 shrink-0">
         <div class="flex items-center gap-2">
           <span id="targetIcon" class="text-3xl">⛺</span>
           <div>
@@ -235,6 +245,7 @@
           <button id="closeAttackModalBtn" class="text-amber-300 hover:text-white text-lg px-2">✕</button>
         </div>
       </div>
+      <div style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5">
       <div id="targetLootPreview" class="bg-stone-950/70 p-2.5 rounded-xl text-xs text-amber-100 border border-amber-900/40"></div>
       <div id="spyReportBox" class="hidden bg-sky-950/70 p-2 rounded-xl text-[11px] text-sky-200 border border-sky-500/40"></div>
       <div class="grid grid-cols-2 gap-2">
@@ -273,13 +284,14 @@
         <div id="marchTravelEta" class="flex justify-between text-[11px] text-sky-300 font-bold"></div>
         <div id="marchMixPreview" class="text-[10px] text-amber-200/85 pt-0.5 border-t border-amber-900/40"></div>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button id="bookmarkTargetBtn" class="px-2.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-700/50 text-amber-300 font-extrabold text-xs shadow-lg">📌 حفظ</button>
-        <button id="spyTargetBtn" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-extrabold text-xs shadow-lg">👁️ تجسس (30🪙)</button>
-        <button id="sabotageTargetBtn" class="hidden px-3 py-2 rounded-xl bg-orange-700 hover:bg-orange-600 text-white font-extrabold text-xs shadow-lg">🧨 تخريب (180🪙)</button>
-        <button id="tradePactBtn" class="hidden px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg">🤝 تجارة (+120🪙)</button>
-        <button id="gatherMarchBtn" class="hidden px-3 py-2 rounded-xl bg-lime-700 hover:bg-lime-600 text-white font-extrabold text-xs shadow-lg">🌾 تجميع الموارد</button>
-        <button id="launchMarchBtn" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white font-extrabold text-sm shadow-lg">
+      </div>
+      <div style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));" class="flex flex-wrap gap-2 px-3.5 pt-2.5 bg-stone-950 border-t border-amber-900/50 shrink-0">
+        <button id="bookmarkTargetBtn" class="px-2.5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-700/50 text-amber-300 font-extrabold text-xs shadow-lg">📌 حفظ</button>
+        <button id="spyTargetBtn" class="px-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-extrabold text-xs shadow-lg">👁️ تجسس (30🪙)</button>
+        <button id="sabotageTargetBtn" class="hidden px-3 py-2.5 rounded-xl bg-orange-700 hover:bg-orange-600 text-white font-extrabold text-xs shadow-lg">🧨 تخريب (180🪙)</button>
+        <button id="tradePactBtn" class="hidden px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg">🤝 تجارة (+120🪙)</button>
+        <button id="gatherMarchBtn" class="hidden px-3 py-2.5 rounded-xl bg-lime-700 hover:bg-lime-600 text-white font-extrabold text-xs shadow-lg">🌾 تجميع الموارد</button>
+        <button id="launchMarchBtn" class="flex-1 min-w-[140px] py-2.5 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white font-extrabold text-sm shadow-lg">
           ⚔️ إرسال الجيش الآن!
         </button>
       </div>
@@ -287,47 +299,48 @@
   </div>
 
   <!-- MAP COORDINATES, TELEPORT & SEARCH MODAL -->
-  <div id="mapToolsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-3">
-    <div class="glass rounded-2xl max-w-md w-full max-h-[88dvh] flex flex-col p-3.5 sm:p-4 border border-amber-500/50 shadow-2xl gap-2.5">
-      <div class="flex items-center justify-between border-b border-amber-900/50 pb-2 shrink-0">
+  <div id="mapToolsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-0 sm:p-4">
+    <div class="drawer-anim panel-solid w-full h-[100dvh] sm:h-auto sm:max-h-[88dvh] sm:max-w-md rounded-none sm:rounded-2xl sm:border sm:border-amber-500/50 shadow-2xl flex flex-col overflow-hidden">
+      <div style="padding-top: max(0.75rem, env(safe-area-inset-top));" class="flex items-center justify-between border-b border-amber-900/50 px-3.5 pb-2.5 bg-stone-950 shrink-0">
         <h3 id="mapToolsTitle" class="font-extrabold text-sm text-amber-200">🧭 خريطة المملكة: الإحداثيات والبحث</h3>
-        <button onclick="closeMapToolsModal()" class="text-amber-300 hover:text-white text-lg px-2">✕</button>
+        <button onclick="closeMapToolsModal()" class="px-3 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-extrabold border border-amber-700/40">✕ إغلاق</button>
       </div>
-      <div class="flex gap-1.5 shrink-0">
-        <button onclick="switchMapToolsTab('coords')" id="mtTabCoords" class="flex-1 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold">📍 انتقال ونقل</button>
-        <button onclick="switchMapToolsTab('search')" id="mtTabSearch" class="flex-1 py-1.5 rounded-xl bg-stone-800 text-amber-200 text-xs font-extrabold">🔎 بحث موارد/وحوش</button>
-        <button onclick="switchMapToolsTab('bookmarks')" id="mtTabBookmarks" class="flex-1 py-1.5 rounded-xl bg-stone-800 text-amber-200 text-xs font-extrabold">📌 المفضلة</button>
+      <div class="flex gap-1.5 px-3.5 py-2 bg-stone-950/90 border-b border-amber-900/40 shrink-0">
+        <button onclick="switchMapToolsTab('coords')" id="mtTabCoords" class="flex-1 py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold">📍 انتقال ونقل</button>
+        <button onclick="switchMapToolsTab('search')" id="mtTabSearch" class="flex-1 py-2 rounded-xl bg-stone-800 text-amber-200 text-xs font-extrabold">🔎 بحث موارد/وحوش</button>
+        <button onclick="switchMapToolsTab('bookmarks')" id="mtTabBookmarks" class="flex-1 py-2 rounded-xl bg-stone-800 text-amber-200 text-xs font-extrabold">📌 المفضلة</button>
       </div>
-      <div id="mapToolsBody" class="space-y-2.5 text-xs overflow-y-auto pr-0.5 flex-1"></div>
+      <div id="mapToolsBody" style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: max(1.25rem, env(safe-area-inset-bottom));" class="space-y-2.5 text-xs overflow-y-auto p-3.5 flex-1 min-h-0"></div>
     </div>
   </div>
 
   <!-- TACTICAL BATTLE REPORT MODAL -->
-  <div id="battleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
-    <div class="glass rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col p-4 border border-amber-500/50 shadow-2xl gap-2.5">
-      <div class="flex items-center justify-between border-b border-amber-900/50 pb-2 shrink-0">
+  <div id="battleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-0 sm:p-4">
+    <div class="drawer-anim panel-solid w-full h-[100dvh] sm:h-auto sm:max-h-[88dvh] sm:max-w-lg rounded-none sm:rounded-2xl sm:border sm:border-amber-500/50 shadow-2xl flex flex-col overflow-hidden">
+      <div style="padding-top: max(0.75rem, env(safe-area-inset-top));" class="flex items-center justify-between border-b border-amber-900/50 px-3.5 pb-2.5 bg-stone-950 shrink-0">
         <h3 id="battleModalTitle" class="font-extrabold text-sm text-amber-200">⚔️ تقرير المعركة التكتيكي</h3>
-        <button onclick="closeBattleModal()" class="text-amber-300 hover:text-white text-lg px-2">✕</button>
+        <button onclick="closeBattleModal()" class="px-3 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-extrabold border border-amber-700/40">✕ إغلاق</button>
       </div>
-      <div id="battleModalBody" class="space-y-2.5 text-xs overflow-y-auto pr-1 flex-1"></div>
-      <div class="flex flex-wrap gap-2 shrink-0">
-        <button id="healFromBattleBtn" onclick="healFromBattleModal()" class="hidden px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs shrink-0">🏥 علاج الجرحى</button>
-        <button id="deleteModalReportBtn" onclick="deleteCurrentBattleReport()" class="px-3.5 py-2 rounded-xl bg-red-800/90 hover:bg-red-700 text-white font-extrabold text-xs shrink-0">🗑️ حذف التقرير</button>
-        <button onclick="closeBattleModal()" class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs shrink-0">إغلاق</button>
+      <div id="battleModalBody" style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch;" class="space-y-2.5 text-xs overflow-y-auto p-3.5 flex-1 min-h-0"></div>
+      <div style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));" class="flex flex-wrap gap-2 px-3.5 pt-2.5 bg-stone-950 border-t border-amber-900/50 shrink-0">
+        <button id="healFromBattleBtn" onclick="healFromBattleModal()" class="hidden px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs shrink-0">🏥 علاج الجرحى</button>
+        <button id="deleteModalReportBtn" onclick="deleteCurrentBattleReport()" class="px-3.5 py-2.5 rounded-xl bg-red-800/90 hover:bg-red-700 text-white font-extrabold text-xs shrink-0">🗑️ حذف التقرير</button>
+        <button onclick="closeBattleModal()" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs shrink-0">إغلاق</button>
       </div>
     </div>
   </div>
 
   <!-- SETTINGS MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-3">
-    <div class="glass rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 border border-amber-700/50 shadow-2xl space-y-3.5">
-      <div class="flex items-center justify-between border-b border-amber-900/50 pb-2.5">
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-0 sm:p-4">
+    <div class="drawer-anim panel-solid w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] sm:max-w-md rounded-none sm:rounded-2xl sm:border sm:border-amber-700/50 shadow-2xl flex flex-col overflow-hidden">
+      <div style="padding-top: max(0.75rem, env(safe-area-inset-top));" class="flex items-center justify-between border-b border-amber-900/50 px-4 pb-2.5 bg-stone-950 shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">⚙️</span>
           <h3 class="font-extrabold text-base sm:text-lg text-amber-200">الإعدادات والحساب</h3>
         </div>
-        <button id="closeSettingsBtn" class="w-8 h-8 rounded-lg bg-stone-800/80 hover:bg-stone-700 text-amber-300 hover:text-white text-base flex items-center justify-center">✕</button>
+        <button id="closeSettingsBtn" class="px-3 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-extrabold border border-amber-700/40">✕ إغلاق</button>
       </div>
+      <div style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: max(1.5rem, env(safe-area-inset-bottom));" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
 
       <!-- Profile & Kingdom Summary -->
       <div class="bg-stone-950/75 border border-amber-800/40 rounded-xl p-3 space-y-2.5">
@@ -422,8 +435,9 @@
         </div>
         <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1">
           <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-amber-300 underline">📜 سياسة الخصوصية</a>
-          <span>انتقام السلاطين 2D • v2.1</span>
+          <span>انتقام السلاطين 2D • v2.3</span>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -1803,12 +1817,20 @@
     // ==========================================
     // 5. DEDICATED CONTEXT DRAWER WITH SUB-TABS
     // ==========================================
+    function setFloatingHudDimmed(dim) {
+      ['leftFloatingHud', 'rightFloatingHud', 'cityNavBar', 'mapCoordsBar', 'bottomQuestHud'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hud-hidden', !!dim);
+      });
+    }
     function openDrawer(panelKey, subTab = null) {
       if (activePanel === panelKey && !subTab) { closeDrawer(); return; }
       activePanel = panelKey;
       activeSubTab = subTab || (panelKey === 'army_heroes' ? 'army' : (panelKey === 'events' ? 'daily' : (panelKey === 'medals' ? 'medals' : (panelKey === 'bag' ? 'items' : 'main'))));
       document.querySelectorAll('.dock-item').forEach(b => b.classList.toggle('active', b.dataset.panel === panelKey));
-      document.getElementById('contextDrawer').classList.remove('hidden');
+      const dr = document.getElementById('contextDrawer');
+      dr.classList.remove('hidden');
+      setFloatingHudDimmed(true);
       renderDrawer();
     }
 
@@ -1823,6 +1845,7 @@
       activePanel = null;
       document.querySelectorAll('.dock-item').forEach(b => b.classList.remove('active'));
       document.getElementById('contextDrawer').classList.add('hidden');
+      setFloatingHudDimmed(false);
     }
 
     window.setSubTab = (tab) => { activeSubTab = tab; renderDrawer(); };
@@ -5975,12 +5998,27 @@
       } else if (!state.lastRealDate) {
         state.lastRealDate = todayKey;
       }
-      cityCam.x += (cityCam.tx - cityCam.x) * Math.min(1, dt * 10);
-      cityCam.y += (cityCam.ty - cityCam.y) * Math.min(1, dt * 10);
-      cityCam.zoom += (cityCam.tZoom - cityCam.zoom) * Math.min(1, dt * 10);
-      cam.x += (cam.tx - cam.x) * Math.min(1, dt * 10);
-      cam.y += (cam.ty - cam.y) * Math.min(1, dt * 10);
-      cam.zoom += (cam.tZoom - cam.zoom) * Math.min(1, dt * 10);
+      if (!drag.active && (Math.abs(camInertia.vx) > 4 || Math.abs(camInertia.vy) > 4)) {
+        if (currentView === 'city') {
+          cityCam.tx = Math.max(150, Math.min(CITY_W - 150, cityCam.tx + camInertia.vx * dt));
+          cityCam.ty = Math.max(150, Math.min(CITY_H - 150, cityCam.ty + camInertia.vy * dt));
+        } else {
+          cam.tx = Math.max(150, Math.min(WORLD_W - 150, cam.tx + camInertia.vx * dt));
+          cam.ty = Math.max(150, Math.min(WORLD_H - 150, cam.ty + camInertia.vy * dt));
+          updateMapCoordsHUD(cam.tx, cam.ty);
+        }
+        const damp = Math.pow(0.04, dt);
+        camInertia.vx *= damp;
+        camInertia.vy *= damp;
+      } else if (!drag.active) {
+        camInertia.vx = 0; camInertia.vy = 0;
+      }
+      cityCam.x += (cityCam.tx - cityCam.x) * Math.min(1, dt * 12);
+      cityCam.y += (cityCam.ty - cityCam.y) * Math.min(1, dt * 12);
+      cityCam.zoom += (cityCam.tZoom - cityCam.zoom) * Math.min(1, dt * 12);
+      cam.x += (cam.tx - cam.x) * Math.min(1, dt * 12);
+      cam.y += (cam.ty - cam.y) * Math.min(1, dt * 12);
+      cam.zoom += (cam.tZoom - cam.zoom) * Math.min(1, dt * 12);
 
       if (state.chestCd > 0) state.chestCd = Math.max(0, state.chestCd - dt);
       if (state.collectCd > 0) state.collectCd = Math.max(0, state.collectCd - dt);
@@ -7034,18 +7072,23 @@
     }, { passive: false });
 
     const activePointers = new Map();
+    const camInertia = { vx: 0, vy: 0, lastX: 0, lastY: 0, lastT: 0 };
     let pinchStartDist = 0, pinchStartZoom = 1;
 
     canvas.addEventListener('pointerdown', (e) => {
       AudioSys.init();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 1) {
         drag.active = true; drag.moved = false;
         drag.startX = e.clientX; drag.startY = e.clientY;
         drag.camX = currentView === 'city' ? cityCam.tx : cam.tx;
         drag.camY = currentView === 'city' ? cityCam.ty : cam.ty;
+        camInertia.vx = 0; camInertia.vy = 0;
+        camInertia.lastX = e.clientX; camInertia.lastY = e.clientY; camInertia.lastT = performance.now();
       } else if (activePointers.size === 2) {
         drag.active = false; drag.moved = true;
+        camInertia.vx = 0; camInertia.vy = 0;
         const pts = [...activePointers.values()];
         pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         pinchStartZoom = currentView === 'city' ? cityCam.tZoom : cam.tZoom;
@@ -7062,8 +7105,15 @@
       }
       if (!drag.active) return;
       const z = currentView === 'city' ? cityCam.zoom : cam.zoom;
+      const nowT = performance.now();
+      const dtMs = Math.max(8, nowT - camInertia.lastT);
+      const stepVx = -((e.clientX - camInertia.lastX) / z) / (dtMs / 1000);
+      const stepVy = -((e.clientY - camInertia.lastY) / z) / (dtMs / 1000);
+      camInertia.vx = camInertia.vx * 0.45 + stepVx * 0.55;
+      camInertia.vy = camInertia.vy * 0.45 + stepVy * 0.55;
+      camInertia.lastX = e.clientX; camInertia.lastY = e.clientY; camInertia.lastT = nowT;
       const dx = (e.clientX - drag.startX) / z, dy = (e.clientY - drag.startY) / z;
-      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 11) drag.moved = true;
+      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 10) drag.moved = true;
       if (currentView === 'city') {
         cityCam.tx = Math.max(150, Math.min(CITY_W - 150, drag.camX - dx));
         cityCam.ty = Math.max(150, Math.min(CITY_H - 150, drag.camY - dy));
@@ -7075,11 +7125,14 @@
     });
     function endPointer(e) {
       activePointers.delete(e.pointerId);
+      try { if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch (_) {}
       if (activePointers.size < 2) pinchStartDist = 0;
-      if (activePointers.size === 0) drag.active = false;
+      if (activePointers.size === 0) {
+        drag.active = false;
+        if (performance.now() - camInertia.lastT > 90) { camInertia.vx = 0; camInertia.vy = 0; }
+      }
     }
     canvas.addEventListener('pointercancel', endPointer);
-    canvas.addEventListener('pointerleave', endPointer);
     canvas.addEventListener('pointerup', (e) => {
       const wasActive = drag.active;
       endPointer(e);
@@ -9795,6 +9848,16 @@
       if (q.done) window.claimCurrentQuest(); else openDrawer('events', 'quests');
     });
     document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    (function initDrawerSwipeClose() {
+      const hdr = document.getElementById('drawerHeaderBar');
+      if (!hdr) return;
+      let startY = null;
+      hdr.addEventListener('touchstart', (e) => { if (e.touches && e.touches[0]) startY = e.touches[0].clientY; }, { passive: true });
+      hdr.addEventListener('touchend', (e) => {
+        if (startY !== null && e.changedTouches && e.changedTouches[0] && (e.changedTouches[0].clientY - startY) > 55) closeDrawer();
+        startY = null;
+      }, { passive: true });
+    })();
 
     document.getElementById('zoomInBtn').addEventListener('click', () => {
       const cObj = currentView === 'city' ? cityCam : cam;
@@ -10235,7 +10298,11 @@
       lastWallMs = wNow;
       if (wallDt >= 2.0) applyRealTimeElapsed(wallDt);
       else updateSimulation(wallDt);
-      drawCanvas();
+      const hasFullscreenOverlay = !!activePanel || ['attackModal', 'mapToolsModal', 'battleModal', 'settingsModal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      if (!hasFullscreenOverlay) drawCanvas();
       if (domGame && domGame.active && activePanel === 'events' && activeSubTab === 'desert_domination') drawDomCanvas();
       hudTimer += Math.max(animDt, Math.min(1, wallDt));
       if (hudTimer > 0.5) {
