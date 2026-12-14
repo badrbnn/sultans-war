@@ -463,7 +463,7 @@
         </div>
         <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1">
           <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-amber-300 underline">📜 سياسة الخصوصية</a>
-          <span>انتقام السلاطين 2D • v2.8</span>
+          <span>انتقام السلاطين 2D • v2.9</span>
         </div>
       </div>
       </div>
@@ -891,7 +891,7 @@
       return {
         devMode: false,
         sultanName: 'السلطان الفاتح', settings: { sfx: true, music: true, lowFx: false, raidAlerts: true },
-        vipLevel: 1, svip: 0, vipPts: 120, svipPts: 0, vipActiveTimer: 600, vipLoginStreak: 1, lastVipLoginDate: '', vipChestDate: '', princeAvatar: '👑', isKing: false, palaceWar: { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, shieldLeft: 0, towerBombCd: 8, aiRallyCd: 25, warPoints: 0, claimedChests: [] }, merchantFreeRefreshes: 2, merchantPaidRefreshes: 0, merchantOffers: null, forumChestCd: 0, carnivalStage: 0, carnivalPts: 0, carnivalClaimed: [], gainsPts: 0, gainsClaimed: [],
+        vipLevel: 1, svip: 0, vipPts: 120, svipPts: 0, vipActiveTimer: 600, vipLoginStreak: 1, lastVipLoginDate: '', vipChestDate: '', princeAvatar: '👑', isKing: false, kingdomName: 'مملكة السلاطين', parliamentIngots: 1200, palaceWar: { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, roundLeft: 600, cumulativeTimes: {}, shieldLeft: 0, towerBombCd: 8, aiRallyCd: 25, warPoints: 0, claimedChests: [], kingPacks: { conqueror: 10, defender: 15, reinforce: 25 }, punishedCastles: {} }, merchantFreeRefreshes: 2, merchantPaidRefreshes: 0, merchantOffers: null, forumChestCd: 0, carnivalStage: 0, carnivalPts: 0, carnivalClaimed: [], gainsPts: 0, gainsClaimed: [],
         princeLvl: 1, princeXp: 0, energy: 100, royalTitle: "",
         playerCoords: { x: 2400, y: 1800 },
         bookmarks: [],
@@ -2497,14 +2497,20 @@
         }
       }
       else if (activePanel === 'palace') {
-        titleEl.textContent = '👑 حرب القصر الملكي والبرلمان';
+        titleEl.textContent = `👑 حرب القصر — ${state.kingdomName || 'مملكة السلاطين'}`;
         const towers = worldNodes.filter(n => n.type === 'tower');
         const ownedCnt = towers.filter(t => t.ownedByPlayer).length;
         const nowSec = Math.floor(Date.now() / 1000);
         const dec = state.royalDecrees || {};
-        const pw = state.palaceWar || { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, shieldLeft: 0, warPoints: 0, claimedChests: [] };
+        const pw = state.palaceWar || (state.palaceWar = { phase: 'open', holderType: 'none', holderName: 'حرس العرش المحايد', holderPower: 3800, occupyTimeLeft: 0, occupyTotalTime: 180, roundLeft: 600, cumulativeTimes: {}, shieldLeft: 0, warPoints: 0, claimedChests: [], kingPacks: { conqueror: 10, defender: 15, reinforce: 25 }, punishedCastles: {} });
+        pw.cumulativeTimes = pw.cumulativeTimes || {};
+        pw.kingPacks = pw.kingPacks || { conqueror: 10, defender: 15, reinforce: 25 };
+        pw.punishedCastles = pw.punishedCastles || {};
         const occPct = pw.phase === 'occupying' ? Math.min(100, Math.max(0, Math.round((1 - pw.occupyTimeLeft / Math.max(1, pw.occupyTotalTime || 180)) * 100))) : 0;
-        const enemyTowersCount = 4 - (pw.holderType === 'player' ? ownedCnt : 0);
+        const holderTowers = pw.holderType === 'player' ? ownedCnt : 0;
+        const enemyTowersCount = 4 - holderTowers;
+        const occSpeedPct = holderTowers * 15;
+        const cumEntries = Object.entries(pw.cumulativeTimes).sort((a, b) => b[1] - a[1]).slice(0, 3);
         const pwChests = [
           { id: 'pw1', req: 250, rew: '+600🪙 +15💎 +20 فولاذ', g: 600, gm: 15, steel: 20 },
           { id: 'pw2', req: 700, rew: '+1400🪙 +35💎 +2 حجر قفل 🔒', g: 1400, gm: 35, lock: 2 },
@@ -2520,42 +2526,62 @@
           <div class="bg-gradient-to-l from-yellow-950/90 via-stone-900 to-amber-950/90 border border-yellow-500/60 rounded-2xl p-3 space-y-2.5 text-xs shadow-xl">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <div class="font-black text-yellow-300 text-sm">👑 ${pw.phase === 'protected' && state.isKing ? 'تُوّجت ملكاً للسيرفر!' : (pw.phase === 'occupying' ? `معركة السيطرة على القصر (${pw.holderName})` : `حرس العرش (${throneOwnerName || 'محايد'})`)}</div>
-                <div class="text-[10px] text-amber-200/85">يصبح المحتل ملكاً رسمياً عند اكتمال مؤقت السيطرة (3 دقائق) — الأبراج غير المسيطر عليها تقصف القصر!</div>
+                <div class="font-black text-yellow-300 text-sm">👑 ${pw.phase === 'protected' && state.isKing ? 'تُوّجت ملكاً للسيرفر (تقفيل القصر)!' : (pw.phase === 'occupying' ? `معركة القصر (${pw.holderName})` : `حرس العرش (${throneOwnerName || 'محايد'})`)}</div>
+                <div class="text-[10px] text-amber-200/85">تقفيل القصر (3 د متواصلة) أو الفوز بأعلى وقت تراكمي عند انتهاء الجولة!</div>
               </div>
               <div class="flex gap-1 shrink-0">
                 <button onclick="jumpToMapPoint(THRONE_X, THRONE_Y, 'royal_throne')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 text-[10px] font-black">📍</button>
-                <button onclick="openAttackModalById('royal_throne')" class="px-2.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-[10px] font-black">⚔️ هجوم</button>
+                <button onclick="openAttackModalById('royal_throne')" class="px-2.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-[10px] font-black">⚔️ هجوم/حشد</button>
               </div>
             </div>
             ${pw.phase === 'occupying' ? `
-              <div class="bg-stone-950/85 border border-amber-600/50 rounded-xl p-2 space-y-1">
+              <div class="bg-stone-950/85 border border-amber-600/50 rounded-xl p-2 space-y-1.5">
                 <div class="flex justify-between text-[10px] font-extrabold">
-                  <span class="text-emerald-300">⏳ مؤقت التتويج: ${formatRealDuration(Math.ceil(pw.occupyTimeLeft))}</span>
-                  <span class="text-amber-300">${occPct}% • حامية: ${(pw.holderPower || 0).toLocaleString()}</span>
+                  <span class="text-emerald-300">🔒 مؤقت التقفيل: ${formatRealDuration(Math.ceil(pw.occupyTimeLeft))}</span>
+                  <span class="text-sky-300">⏱️ الجولة: ${formatRealDuration(Math.ceil(pw.roundLeft || 0))}</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-stone-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:${occPct}%"></div></div>
-                ${enemyTowersCount > 0 ? `<div class="text-[9px] text-red-300 font-bold">🔥 ${enemyTowersCount} أبراج معادية تقصف القصر كل 8 ثوانٍ! احتل الأبراج لإيقاف القصف.</div>` : '<div class="text-[9px] text-emerald-300 font-bold">✓ جميع الأبراج الأربعة تحت سيطرتك وتدعم القصر!</div>'}
+                <div class="flex items-center justify-between text-[9px]">
+                  <span class="text-amber-300">حامية القصر: ${(pw.holderPower || 0).toLocaleString()} • سرعة التقفيل: +${occSpeedPct}%</span>
+                  ${pw.holderType === 'player' ? `<button onclick="reinforcePalaceGarrison()" class="px-2 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-black">🛡️ تعزيز (+400)</button>` : ''}
+                </div>
+                ${enemyTowersCount > 0 ? `<div class="text-[9px] text-red-300 font-bold">🔥 ${enemyTowersCount} أبراج معادية تقصف القصر كل 8 ثوانٍ! احتل الأبراج لإيقاف القصف وتسريع التقفيل (+15% لكل برج).</div>` : '<div class="text-[9px] text-emerald-300 font-bold">✓ جميع الأبراج الأربعة تحت سيطرتك (+60% سرعة تقفيل القصر)!</div>'}
               </div>
             ` : (pw.phase === 'protected' ? `
-              <div class="bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-2 flex items-center justify-between text-[10px]">
-                <span class="text-emerald-200 font-bold">🛡️ القصر في حماية التتويج الملكي</span>
-                <strong class="text-amber-300">الحرب القادمة بعد: ${formatRealDuration(Math.ceil(pw.shieldLeft || 0))}</strong>
+              <div class="bg-emerald-950/70 border border-emerald-500/50 rounded-xl p-2 flex items-center justify-between gap-2 text-[10px]">
+                <div>
+                  <div class="text-emerald-200 font-bold">🛡️ القصر في حماية التتويج الملكي</div>
+                  <div class="text-amber-300">الحرب القادمة بعد: ${formatRealDuration(Math.ceil(pw.shieldLeft || 0))}</div>
+                </div>
+                <button onclick="startNewPalaceWarRound()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-black shrink-0">⚔️ جولة جديدة</button>
               </div>
-            ` : '')}
+            ` : `
+              <div class="bg-stone-950/75 border border-amber-700/40 rounded-xl p-2 flex items-center justify-between text-[10px]">
+                <span class="text-amber-200 font-bold">🌑 الأرض السوداء مفتوحة للقتال الآن!</span>
+                <span class="text-sky-300 font-bold">⏱️ الجولة: ${formatRealDuration(Math.ceil(pw.roundLeft || 600))}</span>
+              </div>
+            `)}
+            ${cumEntries.length > 0 ? `
+              <div class="bg-stone-950/70 border border-stone-800 rounded-xl p-2 space-y-1">
+                <div class="text-[10px] font-extrabold text-amber-300">⏱️ ترتيب الوقت التراكمي لاحتلال القصر:</div>
+                <div class="grid grid-cols-3 gap-1 text-[9px] text-center">
+                  ${cumEntries.map(([nm, sec], idx) => `<div class="bg-stone-900/90 rounded-lg px-1.5 py-1 border border-amber-900/30"><div class="font-bold text-amber-100 truncate">${idx+1}. ${nm}</div><div class="text-emerald-300 font-black">${formatRealDuration(Math.round(sec))}</div></div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
           </div>
 
           <div class="bg-stone-900/90 border border-amber-800/40 rounded-xl p-2.5 space-y-2">
             <div class="flex justify-between items-center text-xs font-extrabold text-amber-200">
               <span>🗼 الأبراج الملكية الأربعة (${ownedCnt}/4)</span>
-              <span class="text-emerald-400 text-[10px]">المكافأة: +${ownedCnt * 5}% هجوم شامل</span>
+              <span class="text-emerald-400 text-[10px]">+${ownedCnt * 5}% هجوم • +${ownedCnt * 15}% سرعة تقفيل</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${towers.map(tw => `
                 <div class="p-2 rounded-xl border flex items-center justify-between gap-2 text-[10px] ${tw.ownedByPlayer ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : 'bg-stone-950/80 border-red-800/40 text-amber-100'}">
                   <div class="min-w-0">
                     <div class="font-bold truncate">${tw.name}</div>
-                    <div class="text-[9px] opacity-85">${tw.ownedByPlayer ? '✓ تحت سيطرتك (+5%)' : `🔥 يقصف القصر • قوة ${tw.power}`}</div>
+                    <div class="text-[9px] opacity-85">${tw.ownedByPlayer ? '✓ تحت سيطرتك (+15% تقفيل)' : `🔥 يقصف القصر • قوة ${tw.power}`}</div>
                   </div>
                   <div class="flex gap-1 shrink-0">
                     <button onclick="jumpToMapPoint(${tw.x}, ${tw.y}, '${tw.id}')" class="px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold">📍</button>
@@ -2587,8 +2613,31 @@
             </div>
           </div>
 
-          <div class="bg-stone-900/90 border border-amber-700/40 rounded-xl p-2.5 space-y-1.5">
-            <div class="text-xs font-extrabold text-amber-200">🎖️ المناصب الملكية (اختصاص السلطان)</div>
+          ${state.isKing ? `
+            <div class="bg-gradient-to-l from-emerald-950/70 to-stone-900 border border-emerald-500/50 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between text-xs font-extrabold text-emerald-300">
+                <span>🎁 توزيع حزم السلطان (خاص بالملك)</span>
+                <button onclick="renameKingdomPrompt()" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-200 text-[10px]">✏️ اسم المملكة</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                <button onclick="distributeSultanPack('conqueror')" ${(pw.kingPacks.conqueror||0)<=0?'disabled':''} class="p-2 rounded-xl border border-amber-500/40 bg-stone-950/80 hover:bg-stone-800 space-y-0.5">
+                  <div class="font-black text-amber-300">⚔️ الفاتح (${pw.kingPacks.conqueror||0})</div>
+                  <div class="text-[9px] text-stone-300">+800🪙 +25💎</div>
+                </button>
+                <button onclick="distributeSultanPack('defender')" ${(pw.kingPacks.defender||0)<=0?'disabled':''} class="p-2 rounded-xl border border-sky-500/40 bg-stone-950/80 hover:bg-stone-800 space-y-0.5">
+                  <div class="font-black text-sky-300">🛡️ المدافع (${pw.kingPacks.defender||0})</div>
+                  <div class="text-[9px] text-stone-300">+500🪙 +15💎</div>
+                </button>
+                <button onclick="distributeSultanPack('reinforce')" ${(pw.kingPacks.reinforce||0)<=0?'disabled':''} class="p-2 rounded-xl border border-emerald-500/40 bg-stone-950/80 hover:bg-stone-800 space-y-0.5">
+                  <div class="font-black text-emerald-300">📦 التعزيز (${pw.kingPacks.reinforce||0})</div>
+                  <div class="text-[9px] text-stone-300">+400🌾 +10💎</div>
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="bg-stone-900/90 border border-amber-700/40 rounded-xl p-2.5 space-y-2">
+            <div class="text-xs font-extrabold text-amber-200">🎖️ المناصب الملكية ومناصب العقاب</div>
             <div class="grid grid-cols-2 gap-1.5">
               ${[
                 ['commander', '⚔️ القائد الأعظم', '+15% هجوم شامل'],
@@ -2603,10 +2652,26 @@
                 </button>`;
               }).join('')}
             </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-stone-800">
+              ${[
+                ['jester', '🤡 المهرج', '-15% قوة العدو'],
+                ['traitor', '⛓️ الخائن', '-20% دفاع العدو'],
+                ['outcast', '💸 المنبوذ', '-25% موارد العدو']
+              ].map(([pid, pname, pdesc]) => {
+                const victim = pw.punishedCastles[pid];
+                return `<button onclick="assignEnemyPunishment('${pid}')" ${!state.isKing ? 'disabled' : ''} class="p-1.5 rounded-xl border text-center text-[9px] ${!state.isKing ? 'bg-stone-950/60 border-stone-800 text-stone-500' : 'bg-red-950/40 border-red-700/50 text-red-200 hover:bg-red-900/50'}">
+                  <div class="font-black">${pname}</div>
+                  <div class="opacity-80">${victim ? victim : pdesc}</div>
+                </button>`;
+              }).join('')}
+            </div>
           </div>
 
-          <div class="bg-stone-900/90 border border-purple-700/40 rounded-xl p-2.5 space-y-1.5">
-            <div class="text-xs font-extrabold text-purple-200">📜 مراسيم البرلمان الملكي ${state.isKing ? '<span class="text-emerald-400 text-[10px]">(متاح للسلطان)</span>' : '<span class="text-red-400 text-[10px]">(يتطلب التتويج بالعرش)</span>'}</div>
+          <div class="bg-stone-900/90 border border-purple-700/40 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold text-purple-200">
+              <span>📜 البرلمان وخزينة السبائك (${(state.parliamentIngots || 0).toLocaleString()} 🪙)</span>
+              <button onclick="donateParliamentIngots()" class="px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-black">🪙 تبرع (+مكافأة)</button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${decBtns.map(d => {
                 const cd = Math.max(0, (dec[d.cdKey] || 0) - nowSec);
@@ -6402,8 +6467,23 @@
             pushAiWorldChat('⚔️ انتهت حماية القصر الملكي! بدأت حرب العرش الجديدة الآن!');
             showToast('👑 انتهت حماية القصر الملكي وفتحت حرب العرش من جديد!', 'amber');
           }
-        } else if (pw.phase === 'occupying') {
-          pw.occupyTimeLeft = Math.max(0, (pw.occupyTimeLeft || 0) - simDt);
+        } else {
+          pw.roundLeft = Math.max(0, (pw.roundLeft ?? 600) - simDt);
+          if (pw.roundLeft <= 0 && pw.phase === 'occupying') {
+            const topEntry = Object.entries(pw.cumulativeTimes || {}).sort((a, b) => b[1] - a[1])[0];
+            if (topEntry) {
+              pw.holderName = topEntry[0];
+              pw.holderType = topEntry[0] === state.sultanName ? 'player' : 'ai';
+            }
+            pw.occupyTimeLeft = 0;
+          }
+        }
+        if (pw.phase === 'occupying') {
+          pw.cumulativeTimes = pw.cumulativeTimes || {};
+          pw.cumulativeTimes[pw.holderName] = (pw.cumulativeTimes[pw.holderName] || 0) + simDt;
+          const ownedTowersTick = pw.holderType === 'player' ? worldNodes.filter(n => n.type === 'tower' && n.ownedByPlayer).length : 0;
+          const occSpeedMult = 1 + ownedTowersTick * 0.15;
+          pw.occupyTimeLeft = Math.max(0, (pw.occupyTimeLeft || 0) - simDt * occSpeedMult);
           pw.towerBombCd = (pw.towerBombCd || 8) - simDt;
           if (pw.towerBombCd <= 0) {
             pw.towerBombCd = 8;
@@ -11086,6 +11166,79 @@
       showToast('🎖️ تم تعيين المنصب الملكي وتفعيل مكافأته!', 'emerald');
     }
 
+    window.reinforcePalaceGarrison = () => {
+      const pw = state.palaceWar;
+      if (!pw || pw.phase !== 'occupying' || pw.holderType !== 'player') return showToast('يجب أن تكون محتلاً للقصر لتعزيزه!', 'amber');
+      if (state.food < 150 || state.gold < 200) return showToast('تحتاج 200🪙 و 150🌾 لتعزيز حامية القصر!', 'red');
+      state.gold -= 200; state.food -= 150;
+      pw.holderPower = (pw.holderPower || 1500) + 400;
+      pw.warPoints = (pw.warPoints || 0) + 60;
+      const throneNode = worldNodes.find(n => n.id === 'royal_throne');
+      if (throneNode) throneNode.power = pw.holderPower;
+      AudioSys.horn();
+      showToast('🛡️ تم تعزيز حامية القصر الملكي (+400 قوة، +60 نقطة)!', 'emerald');
+      renderHUD(); renderDrawer();
+    };
+    window.startNewPalaceWarRound = () => {
+      const pw = state.palaceWar || {};
+      if (pw.phase === 'protected' && !state.devMode && (pw.shieldLeft || 0) > 0) {
+        return showToast('🛡️ انتظر انتهاء حماية التتويج لبدء جولة جديدة!', 'amber');
+      }
+      pw.phase = 'open'; pw.holderType = 'none'; pw.holderName = 'حرس العرش المحايد';
+      pw.holderPower = 3800; pw.occupyTimeLeft = 0; pw.roundLeft = 600; pw.shieldLeft = 0;
+      pw.cumulativeTimes = {};
+      state.isKing = false; throneOwnerName = null;
+      const throneNode = worldNodes.find(n => n.id === 'royal_throne');
+      if (throneNode) { throneNode.power = 3800; throneNode.hp = 100; }
+      pushAiWorldChat('⚔️ انطلقت جولة حرب القصر الملكي الجديدة في الأرض السوداء!');
+      AudioSys.horn();
+      showToast('⚔️ فُتح القصر الملكي لجولة حرب جديدة!', 'amber');
+      renderHUD(); renderDrawer();
+    };
+    window.distributeSultanPack = (packType) => {
+      if (!state.isKing) return;
+      const pw = state.palaceWar;
+      pw.kingPacks = pw.kingPacks || { conqueror: 10, defender: 15, reinforce: 25 };
+      if ((pw.kingPacks[packType] || 0) <= 0) return showToast('نفدت هذه الحزم لهذه الجولة!', 'amber');
+      pw.kingPacks[packType]--;
+      if (packType === 'conqueror') { state.gold += 800; state.gems += 25; state.bag.speed_build = (state.bag.speed_build || 0) + 2; showToast('⚔️ وزّعت حزمة الفاتح (+800🪙 +25💎 +2 تسريع)!', 'emerald'); }
+      else if (packType === 'defender') { state.gold += 500; state.gems += 15; state.bag.shield_item = (state.bag.shield_item || 0) + 1; showToast('🛡️ وزّعت حزمة المدافع (+500🪙 +15💎 +1 درع)!', 'emerald'); }
+      else { state.food += 400; state.wood += 400; state.gems += 10; showToast('📦 وزّعت حزمة التعزيزات (+400🌾 +400🪵 +10💎)!', 'emerald'); }
+      AudioSys.coins(); renderHUD(); renderDrawer();
+    };
+    window.assignEnemyPunishment = (pid) => {
+      if (!state.isKing) return;
+      const rival = aiCastles.filter(c => c.shieldTimer <= 0).sort((a, b) => b.power - a.power)[0] || aiCastles[0];
+      if (!rival) return;
+      const pw = state.palaceWar;
+      pw.punishedCastles = pw.punishedCastles || {};
+      pw.punishedCastles[pid] = rival.name;
+      rival.power = Math.max(500, Math.round(rival.power * 0.85));
+      const labels = { jester: '🤡 المهرج', traitor: '⛓️ الخائن', outcast: '💸 المنبوذ' };
+      pushAiWorldChat(`👑 السلطان ${state.sultanName} عيّن ${rival.name} في منصب ${labels[pid] || pid}!`);
+      AudioSys.victory();
+      showToast(`👑 تم تعيين ${rival.name} في منصب ${labels[pid] || pid}!`, 'amber');
+      renderDrawer();
+    };
+    window.donateParliamentIngots = () => {
+      if (state.gold < 200) return showToast('تحتاج 200🪙 للتبرع للبرلمان!', 'red');
+      state.gold -= 200;
+      state.parliamentIngots = (state.parliamentIngots || 0) + 250;
+      state.gems += 12;
+      if (state.palaceWar) state.palaceWar.warPoints = (state.palaceWar.warPoints || 0) + 50;
+      AudioSys.coins();
+      showToast('🪙 تبرعت للبرلمان (+250 سبائك خزينة، +12💎، +50 نقطة حرب)!', 'emerald');
+      renderHUD(); renderDrawer();
+    };
+    window.renameKingdomPrompt = () => {
+      if (!state.isKing) return;
+      const name = prompt('أدخل اسم المملكة الجديد:', state.kingdomName || 'مملكة السلاطين');
+      if (name && name.trim()) {
+        state.kingdomName = name.trim().slice(0, 24);
+        pushAiWorldChat(`👑 السلطان ${state.sultanName} غيّر اسم المملكة إلى: ${state.kingdomName}!`);
+        renderDrawer();
+      }
+    };
     window.claimPalaceWarChest = (cid) => {
       const pw = state.palaceWar;
       if (!pw) return;
