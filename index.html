@@ -2,15 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="انتقام السلاطين" />
-  <meta name="theme-color" content="#120d08" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-512.png" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>انتقام السلاطين 2D — حرب العروش والقلعة الملكية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -31,9 +23,6 @@
     .subtab-btn.active { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border-color: #fbbf24; }
     canvas { touch-action: none; display: block; width: 100%; height: 100%; cursor: grab; }
     canvas:active { cursor: grabbing; }
-    button, a, input, select, summary { touch-action: manipulation; }
-    .overflow-y-auto, .overflow-x-auto { -webkit-overflow-scrolling: touch; }
-    body { padding-bottom: env(safe-area-inset-bottom); }
   </style>
 </head>
 <body class="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#120d08] text-amber-50">
@@ -331,71 +320,109 @@
 
   <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2.5 sm:p-3">
-    <div class="glass rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 border border-amber-700/50 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between border-b border-amber-900/50 pb-2">
-        <h3 class="font-extrabold text-base sm:text-lg text-amber-200">⚙️ إعدادات السلطنة</h3>
-        <button id="closeSettingsBtn" class="text-amber-300 hover:text-white text-lg px-2">✕</button>
+    <div class="glass rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 border border-amber-700/50 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-amber-900/50 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚙️</span>
+          <h3 class="font-extrabold text-base sm:text-lg text-amber-200">الإعدادات والحساب</h3>
+        </div>
+        <button id="closeSettingsBtn" class="w-8 h-8 rounded-lg bg-stone-800/80 hover:bg-stone-700 text-amber-300 hover:text-white text-base flex items-center justify-center">✕</button>
       </div>
-      <div id="settingsKingdomSummary" class="grid grid-cols-3 gap-1.5 text-center bg-stone-950/80 border border-amber-800/40 rounded-xl p-2 text-[10px]">
-        <div><div class="text-amber-300/75">القلعة</div><strong id="setCastleLvl" class="text-amber-200 text-xs">م.1</strong></div>
-        <div><div class="text-amber-300/75">القوة</div><strong id="setTotalPwr" class="text-emerald-300 text-xs">0</strong></div>
-        <div><div class="text-amber-300/75">التوقيت</div><strong class="text-sky-300 text-xs">🕒 1:1 حقيقي</strong></div>
-      </div>
-      <div class="space-y-3 text-sm">
+
+      <!-- Profile & Kingdom Summary -->
+      <div class="bg-stone-950/75 border border-amber-800/40 rounded-xl p-3 space-y-2.5">
+        <div id="settingsKingdomSummary" class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+          <div class="bg-stone-900/80 rounded-lg py-1.5 px-1 border border-amber-900/30"><div class="text-amber-300/75">القلعة</div><strong id="setCastleLvl" class="text-amber-200 text-xs">م.1</strong></div>
+          <div class="bg-stone-900/80 rounded-lg py-1.5 px-1 border border-amber-900/30"><div class="text-amber-300/75">القوة</div><strong id="setTotalPwr" class="text-emerald-300 text-xs">0</strong></div>
+          <div class="bg-stone-900/80 rounded-lg py-1.5 px-1 border border-amber-900/30"><div class="text-amber-300/75">التوقيت</div><strong class="text-sky-300 text-xs">🕒 1:1 حقيقي</strong></div>
+        </div>
         <div>
-          <label class="block text-xs text-amber-300/80 mb-1">اسم السلطان:</label>
+          <label class="block text-[11px] font-bold text-amber-300/85 mb-1">اسم السلطان:</label>
           <div class="flex gap-2">
-            <input id="sultanNameInput" type="text" maxlength="22" class="flex-1 bg-stone-900 border border-amber-800/60 rounded-xl px-3 py-1.5 text-white text-xs" />
-            <button id="saveSultanNameBtn" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-xs text-white">حفظ</button>
+            <input id="sultanNameInput" type="text" maxlength="22" class="flex-1 bg-stone-900 border border-amber-800/60 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-amber-500" />
+            <button id="saveSultanNameBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-xs text-white">حفظ</button>
           </div>
         </div>
-        <div class="space-y-1.5 pt-2 border-t border-amber-900/40">
-          <div class="text-xs font-extrabold text-amber-300">🎛️ الصوت والرسوميات والتنبيهات</div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <button id="toggleSfxBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>🔊 المؤثرات</span><span id="sfxBadge" class="text-emerald-300">مفعل</span></button>
-            <button id="toggleMusicBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>🎵 الموسيقى</span><span id="musicBadge" class="text-emerald-300">مفعلة</span></button>
-            <button id="toggleFxBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>✨ الرسوميات</span><span id="fxBadge" class="text-amber-300">عالية</span></button>
-            <button id="toggleRaidAlertBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>🚨 الغارات</span><span id="raidAlertBadge" class="text-emerald-300">مفعل</span></button>
+      </div>
+
+      <!-- Professional Account & Cloud Save Section -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold text-emerald-300">🛡️ حساب اللعبة والحفظ السحابي</div>
+          <span id="cloudLastSyncBadge" class="text-[10px] text-stone-400">حفظ تلقائي</span>
+        </div>
+        <div id="cloudAuthBox" class="bg-stone-950/85 border border-emerald-700/40 rounded-xl p-3 space-y-2.5 text-xs">
+          <div id="cloudAuthStatusText" class="text-[11px] text-amber-100 leading-relaxed">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span><strong class="text-amber-200">حساب زائر (محفوظ على هذا الجهاز فقط)</strong></div>
+          </div>
+
+          <!-- Logged-out Professional Actions -->
+          <div id="cloudLoggedOutActions" class="space-y-2">
+            <button id="createAccountBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg">
+              <span>✨ إنشاء حساب جديد (ربط بـ Google)</span>
+            </button>
+            <button id="recoverAccountBtn" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-stone-100 text-stone-900 text-xs font-extrabold flex items-center justify-center gap-2 shadow">
+              <span>🔄 استرجاع حساب قديم (تسجيل الدخول بـ Google)</span>
+            </button>
+            <p class="text-[10px] text-stone-400 leading-relaxed text-center pt-0.5">يتم حفظ تقدم مملكتك تلقائياً في السحابة فور ربط الحساب، ويمكنك استرجاعها من أي هاتف.</p>
+          </div>
+
+          <!-- Logged-in Actions -->
+          <div id="cloudLoggedInActions" class="hidden space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button id="cloudSyncNowBtn" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">☁️ مزامنة الآن</button>
+              <button id="switchAccountBtn" class="py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold">🔄 تبديل الحساب</button>
+            </div>
+            <button id="googleLogoutBtn" class="w-full py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-red-300 text-[11px] font-bold border border-stone-700/70">🚪 تسجيل الخروج</button>
+          </div>
+
+          <!-- Account Conflict Choice Card -->
+          <div id="accountConflictBox" class="hidden p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/60 space-y-2.5">
+            <div class="text-[11px] font-extrabold text-amber-200 text-center">⚠️ تم العثور على مملكة محفوظة في هذا الحساب!</div>
+            <div class="grid grid-cols-2 gap-2 text-[10px] text-center">
+              <div class="bg-stone-900/90 border border-emerald-700/50 rounded-lg p-2 space-y-0.5">
+                <div class="text-emerald-300 font-bold">☁️ الحساب القديم</div>
+                <div id="conflictCloudName" class="text-white font-bold truncate">-</div>
+                <div id="conflictCloudStats" class="text-stone-300">قلعة 1</div>
+              </div>
+              <div class="bg-stone-900/90 border border-amber-700/50 rounded-lg p-2 space-y-0.5">
+                <div class="text-amber-300 font-bold">📱 المملكة الحالية</div>
+                <div id="conflictLocalName" class="text-white font-bold truncate">-</div>
+                <div id="conflictLocalStats" class="text-stone-300">قلعة 1</div>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <button id="chooseCloudSaveBtn" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold">📥 استرجاع الحساب القديم (السحابة)</button>
+              <button id="chooseLocalSaveBtn" class="w-full py-2 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-[11px] font-bold">📤 اعتماد المملكة الحالية وحفظها</button>
+            </div>
           </div>
         </div>
-        <div class="space-y-2 pt-2 border-t border-amber-900/40">
-          <div class="text-xs font-extrabold text-emerald-300">☁️ الحساب السحابي (تسجيل الدخول بـ Google)</div>
-          <div id="cloudAuthBox" class="bg-stone-950/85 border border-emerald-700/40 rounded-xl p-2.5 space-y-2 text-xs">
-            <div id="cloudAuthStatusText" class="text-[11px] text-amber-100">الحالة: <strong class="text-stone-400">غير مسجل الدخول (حفظ محلي فقط)</strong></div>
-            <div id="cloudLoggedOutActions" class="flex gap-1.5">
-              <button id="googleLoginBtn" class="w-full py-2 rounded-lg bg-white hover:bg-stone-100 text-stone-900 text-xs font-black flex items-center justify-center gap-2 shadow">🔵 تسجيل الدخول بحساب Google (حفظ سحابي)</button>
-            </div>
-            <div id="cloudLoggedInActions" class="hidden flex gap-1.5">
-              <button id="cloudSyncNowBtn" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">☁️ مزامنة السحابة الآن</button>
-              <button id="googleLogoutBtn" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-red-300 text-[11px] font-bold">تسجيل الخروج</button>
-            </div>
-            <div class="text-[9px] text-stone-400 leading-relaxed">عند تسجيل الدخول بحساب Google يُحفظ تقدم مملكتك تلقائياً في السحابة ويمكنك استعادته من أي هاتف.</div>
-          </div>
-          <div class="text-xs font-extrabold text-amber-300 pt-1">💾 الحفظ والنسخ الاحتياطي</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="manualSaveBtn" class="py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">💾 حفظ التقدم</button>
-            <button id="downloadSaveFileBtn" class="py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-xs font-bold text-white">⬇️ تحميل ملف (.json)</button>
-            <button id="uploadSaveFileBtn" class="py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-xs font-bold text-white">📂 استيراد ملف (.json)</button>
-            <input id="uploadSaveFileInput" type="file" accept=".json,application/json" class="hidden" />
-            <button id="exportSaveBtn" class="py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white">📤 نسخ كود الحفظ</button>
-            <button id="importToggleBtn" class="py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-xs font-bold text-white">📥 لصق كود الحفظ</button>
-            <button id="resetToggleBtn" class="py-2 rounded-xl bg-red-900/70 hover:bg-red-800 text-red-200 text-xs font-bold">🗑️ بدء سلطنة جديدة</button>
-          </div>
-          <div id="backupBox" class="hidden p-2.5 rounded-xl bg-stone-950/90 border border-sky-500/40 space-y-2">
-            <div id="backupBoxLabel" class="text-[11px] font-bold text-sky-300">رمز النسخة الاحتياطية:</div>
-            <textarea id="backupCodeInput" rows="3" dir="ltr" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2 text-[10px] text-amber-100 font-mono"></textarea>
-            <div class="flex gap-2">
-              <button id="applyImportBtn" class="hidden flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✅ استعادة الحفظ</button>
-              <button id="closeBackupBoxBtn" class="px-3 py-1.5 rounded-lg bg-stone-700 text-white text-xs font-bold">إغلاق</button>
-            </div>
-          </div>
+      </div>
+
+      <!-- Audio, Graphics & Alerts -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-amber-300">🎛️ التفضيلات والأداء</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button id="toggleSfxBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>🔊 المؤثرات</span><span id="sfxBadge" class="text-emerald-300">مفعل</span></button>
+          <button id="toggleMusicBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>🎵 الموسيقى</span><span id="musicBadge" class="text-emerald-300">مفعلة</span></button>
+          <button id="toggleFxBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>✨ الرسوميات</span><span id="fxBadge" class="text-amber-300">عالية</span></button>
+          <button id="toggleRaidAlertBtn" class="py-2 px-2.5 rounded-xl border border-amber-700/40 bg-stone-900/90 hover:bg-stone-800 font-bold flex items-center justify-between"><span>🚨 الغارات</span><span id="raidAlertBadge" class="text-emerald-300">مفعل</span></button>
         </div>
+      </div>
+
+      <!-- Kingdom Reset & Footer -->
+      <div class="pt-2 border-t border-amber-900/40 space-y-2">
+        <button id="resetToggleBtn" class="w-full py-2 rounded-xl bg-red-950/70 hover:bg-red-900/80 border border-red-800/50 text-red-200 text-xs font-bold">🆕 بدء مملكة جديدة (إعادة ضبط)</button>
         <div id="resetConfirmBox" class="hidden p-2.5 rounded-xl bg-red-950/90 border border-red-500/50 text-center space-y-2">
-          <p class="text-xs text-red-200">سيتم مسح جميع المباني والجيوش. هل أنت متأكد؟</p>
+          <p class="text-xs text-red-200">سيتم مسح جميع المباني والجيوش الحالية. هل أنت متأكد؟</p>
           <div class="flex gap-2 justify-center">
-            <button id="confirmResetBtn" class="px-4 py-1 rounded-lg bg-red-600 text-white text-xs font-bold">نعم، ابدأ من جديد</button>
-            <button id="cancelResetBtn" class="px-4 py-1 rounded-lg bg-stone-700 text-white text-xs font-bold">إلغاء</button>
+            <button id="confirmResetBtn" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">نعم، ابدأ من جديد</button>
+            <button id="cancelResetBtn" class="px-4 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-white text-xs font-bold">إلغاء</button>
           </div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1">
+          <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-amber-300 underline">📜 سياسة الخصوصية</a>
+          <span>انتقام السلاطين 2D • v2.1</span>
         </div>
       </div>
     </div>
@@ -9982,8 +10009,8 @@
     document.getElementById('settingsBtn').addEventListener('click', () => {
       document.getElementById('sultanNameInput').value = state.sultanName;
       document.getElementById('resetConfirmBox').classList.add('hidden');
-      document.getElementById('backupBox').classList.add('hidden');
       syncSettingsUI();
+      syncCloudAuthUI();
       document.getElementById('settingsModal').classList.remove('hidden');
       document.getElementById('settingsModal').classList.add('flex');
     });
@@ -10018,23 +10045,80 @@
       state.settings.raidAlerts = !(state.settings.raidAlerts !== false);
       syncSettingsUI(); saveState(true);
     });
+
+    let pendingAuthIntent = 'auto';
+    let pendingCloudSaveJson = null;
+
     function syncCloudAuthUI() {
       const st = document.getElementById('cloudAuthStatusText');
       const outBox = document.getElementById('cloudLoggedOutActions');
       const inBox = document.getElementById('cloudLoggedInActions');
+      const syncBadge = document.getElementById('cloudLastSyncBadge');
       if (!st || !outBox || !inBox) return;
       if (cloudUser) {
-        const label = cloudUser.displayName || cloudUser.email || 'حساب Google';
-        st.innerHTML = `الحالة: <strong class="text-emerald-300">🟢 متصل: ${String(label).replace(/</g, '&lt;')} ✓</strong>`;
+        const label = String(cloudUser.displayName || cloudUser.email || 'حساب Google').replace(/</g, '&lt;');
+        const email = cloudUser.email ? `<div class="text-[10px] text-stone-400 truncate">${String(cloudUser.email).replace(/</g, '&lt;')}</div>` : '';
+        const avatar = cloudUser.photoURL
+          ? `<img src="${String(cloudUser.photoURL).replace(/"/g, '&quot;')}" alt="" class="w-8 h-8 rounded-full border border-emerald-500/60 shrink-0" />`
+          : `<div class="w-8 h-8 rounded-full bg-emerald-700/60 border border-emerald-500/60 flex items-center justify-center text-sm shrink-0">👑</div>`;
+        st.innerHTML = `<div class="flex items-center gap-2.5">${avatar}<div class="min-w-0 flex-1"><div class="text-emerald-300 font-extrabold truncate">🟢 ${label}</div>${email}</div><span class="px-2 py-0.5 rounded-full bg-emerald-900/70 border border-emerald-600/50 text-emerald-200 text-[9px] font-bold shrink-0">مؤمّن ✓</span></div>`;
+        if (syncBadge) syncBadge.textContent = lastCloudSyncMs ? 'تمت المزامنة ✓' : 'متصل بالسحابة';
         outBox.classList.add('hidden');
         inBox.classList.remove('hidden');
       } else {
-        st.innerHTML = 'الحالة: <strong class="text-stone-400">غير مسجل الدخول (حفظ محلي فقط)</strong>';
+        st.innerHTML = '<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shrink-0"></span><strong class="text-amber-200">حساب زائر (محفوظ على هذا الجهاز فقط)</strong></div>';
+        if (syncBadge) syncBadge.textContent = 'غير مربوط';
         outBox.classList.remove('hidden');
         inBox.classList.add('hidden');
       }
     }
     function syncFbLinkUI() { syncCloudAuthUI(); }
+
+    function applyCloudSaveData(stateJson) {
+      localStorage.setItem('sultans_war_2d_v7', stateJson);
+      state = loadState();
+      pendingCloudSaveJson = null;
+      document.getElementById('accountConflictBox')?.classList.add('hidden');
+      syncSettingsUI(); syncCloudAuthUI(); renderHUD(); renderDrawer();
+      showToast('☁️ تم استرجاع مملكتك من السحابة بنجاح!', 'emerald');
+    }
+
+    function showAccountConflictPrompt(cloudJson, cloudParsed) {
+      pendingCloudSaveJson = cloudJson;
+      const box = document.getElementById('accountConflictBox');
+      if (!box) return applyCloudSaveData(cloudJson);
+      const cName = cloudParsed.sultanName || 'سلطان';
+      const cCastle = (cloudParsed.buildings && cloudParsed.buildings.castle) || 1;
+      const lName = state.sultanName || 'سلطان';
+      const lCastle = (state.buildings && state.buildings.castle) || 1;
+      document.getElementById('conflictCloudName').textContent = cName;
+      document.getElementById('conflictCloudStats').textContent = `قلعة م.${cCastle} • انتصارات: ${cloudParsed.wins || 0}`;
+      document.getElementById('conflictLocalName').textContent = lName;
+      document.getElementById('conflictLocalStats').textContent = `قلعة م.${lCastle} • القوة: ${getTotalPower().toLocaleString('en-US')}`;
+      box.classList.remove('hidden');
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+    }
+
+    async function startGoogleAccountFlow(intent) {
+      if (!cloudAuth || typeof firebase === 'undefined') {
+        return showToast('⚠️ تعذر الاتصال بخدمة Google — تأكد من توفر الإنترنت.', 'red');
+      }
+      pendingAuthIntent = intent;
+      try { localStorage.setItem('sw_pending_auth_intent', intent); } catch (_) {}
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await cloudAuth.signInWithPopup(provider);
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          cloudAuth.signInWithRedirect(provider).catch(() => showToast('❌ تعذر فتح نافذة تسجيل الدخول!', 'red'));
+        } else if (err && err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          showToast('❌ لم يكتمل تسجيل الدخول: ' + (err && err.message ? err.message : ''), 'red');
+        }
+      }
+    }
+
     (function initFirebaseCloud() {
       try {
         if (typeof firebase === 'undefined') return;
@@ -10052,6 +10136,12 @@
         cloudAuth.getRedirectResult().catch(() => {});
         cloudAuth.onAuthStateChanged(async (user) => {
           cloudUser = user || null;
+          let intent = pendingAuthIntent;
+          try {
+            const storedIntent = localStorage.getItem('sw_pending_auth_intent');
+            if (storedIntent) { intent = storedIntent; localStorage.removeItem('sw_pending_auth_intent'); }
+          } catch (_) {}
+          pendingAuthIntent = 'auto';
           syncCloudAuthUI();
           if (!user || !cloudDb) return;
           try {
@@ -10060,42 +10150,54 @@
               const cloudParsed = JSON.parse(doc.data().stateJson);
               const cloudCastle = (cloudParsed.buildings && cloudParsed.buildings.castle) || 1;
               const localCastle = (state.buildings && state.buildings.castle) || 1;
-              const cloudTs = cloudParsed.lastTickTs || 0;
-              const localTs = state.lastTickTs || 0;
-              if (cloudCastle > localCastle || (cloudCastle === localCastle && cloudTs > localTs + 5000 && localCastle <= 1 && (state.wins || 0) === 0)) {
-                localStorage.setItem('sultans_war_2d_v7', doc.data().stateJson);
-                state = loadState();
-                syncSettingsUI(); renderHUD(); renderDrawer();
-                showToast('☁️ تم استرجاع مملكتك من السحابة بنجاح!', 'emerald');
+              const localHasProgress = localCastle > 1 || (state.wins || 0) > 0;
+              if (intent === 'recover') {
+                if (!localHasProgress) {
+                  applyCloudSaveData(doc.data().stateJson);
+                } else {
+                  showAccountConflictPrompt(doc.data().stateJson, cloudParsed);
+                }
+              } else if (intent === 'create') {
+                showAccountConflictPrompt(doc.data().stateJson, cloudParsed);
               } else {
-                pushCloudSave(true);
-                showToast('☁️ تم ربط الحساب ومزامنة تقدمك الحالي!', 'emerald');
+                const cloudTs = cloudParsed.lastTickTs || 0;
+                const localTs = state.lastTickTs || 0;
+                if (cloudCastle > localCastle || (cloudCastle === localCastle && cloudTs > localTs + 5000 && !localHasProgress)) {
+                  applyCloudSaveData(doc.data().stateJson);
+                } else {
+                  pushCloudSave(true);
+                  syncCloudAuthUI();
+                }
               }
             } else {
               pushCloudSave(true);
-              showToast('☁️ تم تسجيل الدخول وحفظ مملكتك في السحابة!', 'emerald');
+              syncCloudAuthUI();
+              if (intent === 'recover') {
+                showToast('ℹ️ هذا الحساب جديد ولا يحتوي على مملكة سابقة — تم حفظ مملكتك الحالية فيه!', 'amber');
+              } else {
+                showToast('✅ تم إنشاء الحساب وحفظ مملكتك في السحابة بنجاح!', 'emerald');
+              }
             }
           } catch (_) {
-            showToast('⚠️ تعذر الوصول للسحابة مؤقتاً (تأكد من قواعد Firestore).', 'amber');
+            showToast('⚠️ تعذر الوصول للسحابة مؤقتاً (تأكد من الاتصال).', 'amber');
           }
         });
       } catch (_) {}
     })();
     syncCloudAuthUI();
-    document.getElementById('googleLoginBtn').addEventListener('click', async () => {
-      if (!cloudAuth || typeof firebase === 'undefined') {
-        return showToast('⚠️ تعذر الاتصال بخدمة Google — تأكد من توفر الإنترنت.', 'red');
-      }
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try {
-        await cloudAuth.signInWithPopup(provider);
-      } catch (err) {
-        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-          cloudAuth.signInWithRedirect(provider).catch(() => showToast('❌ تعذر فتح نافذة تسجيل الدخول!', 'red'));
-        } else {
-          showToast('❌ لم يكتمل تسجيل الدخول: ' + (err && err.message ? err.message : ''), 'red');
-        }
-      }
+
+    document.getElementById('createAccountBtn').addEventListener('click', () => startGoogleAccountFlow('create'));
+    document.getElementById('recoverAccountBtn').addEventListener('click', () => startGoogleAccountFlow('recover'));
+    document.getElementById('switchAccountBtn').addEventListener('click', () => startGoogleAccountFlow('recover'));
+    document.getElementById('chooseCloudSaveBtn').addEventListener('click', () => {
+      if (pendingCloudSaveJson) applyCloudSaveData(pendingCloudSaveJson);
+    });
+    document.getElementById('chooseLocalSaveBtn').addEventListener('click', () => {
+      pendingCloudSaveJson = null;
+      document.getElementById('accountConflictBox').classList.add('hidden');
+      pushCloudSave(true);
+      syncCloudAuthUI();
+      showToast('☁️ تم اعتماد مملكتك الحالية وحفظها في الحساب!', 'emerald');
     });
     document.getElementById('cloudSyncNowBtn').addEventListener('click', () => {
       saveState(false);
@@ -10104,98 +10206,22 @@
     document.getElementById('googleLogoutBtn').addEventListener('click', async () => {
       if (cloudAuth) await cloudAuth.signOut().catch(() => {});
       cloudUser = null;
+      pendingCloudSaveJson = null;
+      document.getElementById('accountConflictBox')?.classList.add('hidden');
       syncCloudAuthUI();
-      showToast('تم تسجيل الخروج من السحابة (تقدمك محفوظ محلياً).', 'amber');
+      showToast('تم تسجيل الخروج من الحساب.', 'amber');
     });
-    document.getElementById('downloadSaveFileBtn').addEventListener('click', () => {
-      saveState(true);
-      const raw = localStorage.getItem('sultans_war_2d_v7') || JSON.stringify(state);
-      const blob = new Blob([raw], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sultans_war_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('⬇️ تم تحميل ملف النسخة الاحتياطية (.json)!', 'emerald');
-    });
-    document.getElementById('uploadSaveFileBtn').addEventListener('click', () => {
-      document.getElementById('uploadSaveFileInput').click();
-    });
-    document.getElementById('uploadSaveFileInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          if (!parsed || typeof parsed !== 'object' || !parsed.buildings) throw new Error('invalid');
-          localStorage.setItem('sultans_war_2d_v7', JSON.stringify(parsed));
-          state = loadState();
-          syncFbLinkUI(); syncSettingsUI(); renderHUD(); renderDrawer();
-          showToast('✅ تم استيراد ملف الحفظ واستعادة تقدمك بنجاح!', 'emerald');
-        } catch (_) {
-          showToast('❌ ملف الحفظ غير صالح!', 'red');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-    document.getElementById('exportSaveBtn').addEventListener('click', () => {
-      saveState(true);
-      const raw = localStorage.getItem('sultans_war_2d_v7') || JSON.stringify(state);
-      const box = document.getElementById('backupBox');
-      const inp = document.getElementById('backupCodeInput');
-      document.getElementById('backupBoxLabel').textContent = '📤 انسخ رمز النسخة الاحتياطية أدناه:';
-      document.getElementById('applyImportBtn').classList.add('hidden');
-      inp.value = raw;
-      box.classList.remove('hidden');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(raw).then(() => showToast('📋 تم نسخ رمز الحفظ للحافظة!', 'emerald')).catch(() => {});
-      }
-    });
-    document.getElementById('importToggleBtn').addEventListener('click', () => {
-      const box = document.getElementById('backupBox');
-      const inp = document.getElementById('backupCodeInput');
-      document.getElementById('backupBoxLabel').textContent = '📥 الصق رمز الحفظ ثم اضغط استعادة:';
-      document.getElementById('applyImportBtn').classList.remove('hidden');
-      inp.value = '';
-      box.classList.remove('hidden');
-    });
-    document.getElementById('closeBackupBoxBtn').addEventListener('click', () => {
-      document.getElementById('backupBox').classList.add('hidden');
-    });
-    document.getElementById('applyImportBtn').addEventListener('click', () => {
-      const raw = document.getElementById('backupCodeInput').value.trim();
-      if (!raw) return showToast('أدخل رمز الحفظ أولاً!', 'red');
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object' || !parsed.buildings) throw new Error('invalid');
-        localStorage.setItem('sultans_war_2d_v7', JSON.stringify(parsed));
-        state = loadState();
-        syncSettingsUI(); renderHUD(); renderDrawer();
-        document.getElementById('backupBox').classList.add('hidden');
-        document.getElementById('settingsModal').classList.add('hidden');
-        document.getElementById('settingsModal').classList.remove('flex');
-        showToast('✅ تم استعادة السلطنة بنجاح!', 'emerald');
-      } catch (err) {
-        showToast('❌ رمز الحفظ غير صالح!', 'red');
-      }
-    });
-    document.getElementById('manualSaveBtn').addEventListener('click', () => saveState(false));
     document.getElementById('resetToggleBtn').addEventListener('click', () => document.getElementById('resetConfirmBox').classList.toggle('hidden'));
     document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetConfirmBox').classList.add('hidden'));
     document.getElementById('confirmResetBtn').addEventListener('click', () => {
       state = createInitialState(); worldNodes = generateWorldNodes(); aiCastles = generateAICastles(180); aiMarches = []; activeLogicalEvents = []; throneOwnerName = null; marches = []; incomingRaid = null;
       cityCam = { x: 900, y: 620, tx: 900, ty: 620, zoom: 1.0, tZoom: 1.0 };
-      cam = { x: PLAYER_X, y: PLAYER_Y, tx: PLAYER_X, ty: PLAYER_Y, zoom: 0.85, tZoom: 0.85 };
       cam = { x: 1200, y: 900, tx: 1200, ty: 900, zoom: 1.0, tZoom: 1.0 };
       closeDrawer(); saveState(false);
       document.getElementById('settingsModal').classList.add('hidden');
       document.getElementById('settingsModal').classList.remove('flex');
       renderHUD();
+      showToast('🆕 تم بدء مملكة جديدة!', 'amber');
     });
 
     window.addEventListener('resize', resizeCanvas);
@@ -10428,12 +10454,5 @@
       saveState(); renderHUD(); openDrawer('palace');
     }
   </script>
-<script>
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
 </body>
 </html>
