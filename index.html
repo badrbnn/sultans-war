@@ -48,14 +48,18 @@
       header { padding-top: 1px; padding-bottom: 1px; }
       #leftFloatingHud { transform: scale(.82); transform-origin: top left; }
     }
-    /* ===== المعركة التفاعلية ===== */
-    .lb-btn { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 12px; font-weight: 800; font-size: 11px; color: #fff; border: 1px solid rgba(251,191,36,.5); background: linear-gradient(135deg,#b45309,#7c2d12); position: relative; overflow: hidden; }
-    .lb-btn[disabled] { opacity: .45; filter: grayscale(.6); }
-    .lb-btn .cd { position: absolute; inset: 0; background: rgba(0,0,0,.55); transform-origin: bottom; }
+    /* ===== المعركة التفاعلية v3.0 ===== */
+    .lb-btn { flex: 1; min-width: 0; padding: 9px 4px; border-radius: 12px; font-weight: 800; font-size: 10.5px; color: #fff; border: 1px solid rgba(251,191,36,.5); background: linear-gradient(135deg,#b45309,#7c2d12); position: relative; overflow: hidden; transition: transform .1s ease; cursor: pointer; }
+    .lb-btn:active:not([disabled]) { transform: scale(0.95); }
+    .lb-btn[disabled] { opacity: .45; filter: grayscale(.6); cursor: not-allowed; }
+    .lb-btn .cd { position: absolute; inset: 0; background: rgba(0,0,0,.6); transform-origin: bottom; pointer-events: none; }
     @keyframes lbBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    @keyframes lbBoom { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
-    .lb-u { position: absolute; font-size: 20px; animation: lbBob .5s infinite; }
-    .lb-boom { position: absolute; font-size: 26px; animation: lbBoom .6s forwards; pointer-events: none; }
+    @keyframes lbBoom { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+    @keyframes lbFloatDmg { 0% { transform: translateY(0) scale(.85); opacity: 1; } 100% { transform: translateY(-28px) scale(1.15); opacity: 0; } }
+    .lb-u { position: absolute; font-size: 20px; animation: lbBob .5s infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,.7)); }
+    .lb-hero { font-size: 25px !important; filter: drop-shadow(0 0 8px rgba(251,191,36,.95)) !important; z-index: 3; }
+    .lb-boom { position: absolute; font-size: 26px; animation: lbBoom .6s forwards; pointer-events: none; z-index: 4; }
+    .lb-dmg { position: absolute; font-size: 12px; font-weight: 900; text-shadow: 0 2px 4px #000; animation: lbFloatDmg .85s ease-out forwards; pointer-events: none; z-index: 5; white-space: nowrap; }
   </style>
 </head>
 <body class="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#120d08] text-amber-50">
@@ -304,6 +308,10 @@
         <input type="checkbox" id="rallyCheck" class="accent-amber-500" />
         <span>🚩 حشد قاعة الحرب والتحالف (+30% قوة تعزيزات)</span>
       </label>
+      <label class="flex items-center gap-2 text-xs text-emerald-200 bg-stone-900/80 p-2 rounded-xl border border-emerald-700/40 cursor-pointer">
+        <input type="checkbox" id="interactiveBattleCheck" checked class="accent-emerald-500" />
+        <span>⚔️ خوض المعركة تفاعلياً (تحكم مباشر بمهارات القائد والجيش)</span>
+      </label>
       <div class="bg-stone-950/70 p-2.5 rounded-xl text-xs space-y-1">
         <div class="flex justify-between"><span>قوة جيشك الفعلي (مع التكافؤ):</span><strong id="marchArmyPower" class="text-emerald-400">0</strong></div>
         <div class="flex justify-between"><span>تقدير المعركة:</span><strong id="marchOutcomeHint" class="text-amber-300">متكافئة</strong></div>
@@ -486,7 +494,7 @@
         </div>
         <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1">
           <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-amber-300 underline">📜 سياسة الخصوصية</a>
-          <span>انتقام السلاطين 2D • v2.9</span>
+          <span>انتقام السلاطين 2D • v3.0</span>
         </div>
       </div>
       </div>
@@ -6080,8 +6088,10 @@
       }
       const spdBonus = (1 + (state.research.march_spd || 0) * 0.2 + (state.alliance.joined ? ((state.alliance.tech?.march || 0) * 0.05) : 0) + getAllianceStrongholdBonuses().march + ((state.alliance.joined && state.alliance.activeKafaah && state.alliance.activeKafaah.left > 0 && state.alliance.activeKafaah.buffType === 'march') ? state.alliance.activeKafaah.buffVal : 0) + (state.buildings.war_camp || 1) * 0.05 + (state.equip.boots - 1) * 0.08) * (form === 'blitz' ? 1.35 : 1.0) * (preset === 'hunt' ? 1.20 : 1.0);
       const travelDur = Math.max(5.0, (dist / 85) / spdBonus);
+      const interactiveOn = document.getElementById('interactiveBattleCheck')?.checked ?? true;
       marches.push({
         mode, target: selectedMapNode, hero, formation: form, isRally, preset, troops: marchTroops,
+        autoResolve: !interactiveOn,
         power: getEffectiveMarchPower(hero, form, rallyBonus, selectedMapNode, preset),
         progress: 0, duration: travelDur, gatherTime: mode === 'gather' ? Math.max(8, Math.round(18 / (1 + (state.research.fast_gather2 || 0) * 0.12))) : 0, gathered: false
       });
@@ -6856,7 +6866,15 @@
         }
         const totalNeed = m.duration + (m.gatherTime || 0);
         if (m.progress >= totalNeed) {
-          if (m.fighting) continue;
+          if (m.mode === 'gather' || m.autoResolve) {
+            resolveBattle(m);
+            m.returning = true;
+            m.progress = 0;
+            m.returnDuration = Math.max(1.8, m.duration * 0.72);
+            m.troops = {};
+            continue;
+          }
+          if (m.fighting || window._liveBattleOpen) continue;
           m.fighting = true;
           startInteractiveBattle(m, (retreat) => {
             if (!retreat) resolveBattle(m);
@@ -11334,74 +11352,194 @@
       AudioSys.victory();
       saveState(); renderHUD(); openDrawer('palace');
     }
-    /* ===== المعركة التفاعلية الحية ===== */
+    /* ===== المعركة التفاعلية الحية v3.0 ===== */
     window.startInteractiveBattle = function (m, done) {
+      window._liveBattleOpen = true;
       const t = m.target || {};
-      const effEnemy = Math.max(1, (t.power || 1) * ((t.hp || 100) / 100) * ((t.isAI || t.type === 'boss' || t.id === 'royal_throne') ? 1.12 : 1));
+      const isPalace = t.id === 'royal_throne';
+      const isBossOrMonster = t.type === 'monster' || t.type === 'boss';
+      const effEnemy = Math.max(1, (t.power || 1) * ((t.hp || 100) / 100) * ((t.isAI || isBossOrMonster || isPalace) ? 1.12 : 1));
       const ratio = Math.max(0.2, Math.min(3, (m.power || 1) / effEnemy));
+      const hasHero = m.hero && m.hero.id !== 'none';
+      const heroIcon = hasHero ? m.hero.icon : '💣';
+      const heroSkillName = hasHero ? ('ضربة ' + m.hero.name.split(' ')[0]) : 'قصف المنجنيق';
+
       let ov = document.getElementById('liveBattle');
       if (!ov) {
         ov = document.createElement('div'); ov.id = 'liveBattle';
         ov.style.cssText = 'position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;gap:8px;background:rgba(10,6,3,.97);color:#fef3c7;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))';
         document.body.appendChild(ov);
       }
+      const arenaBg = isPalace
+        ? 'linear-gradient(180deg,#451a03,#1c0a00)'
+        : (isBossOrMonster ? 'linear-gradient(180deg,#2e1065,#0f172a)' : 'linear-gradient(180deg,#3b2a14,#1c140d)');
+      const advantageBadge = ratio >= 1.25
+        ? '<span style="background:#065f46;color:#6ee7b7;padding:2px 6px;border-radius:8px;font-size:10px">🎯 تفوق واضح</span>'
+        : (ratio <= 0.8 ? '<span style="background:#7f1d1d;color:#fca5a5;padding:2px 6px;border-radius:8px;font-size:10px">⚠️ عدو شرس</span>' : '<span style="background:#78350f;color:#fde68a;padding:2px 6px;border-radius:8px;font-size:10px">⚖️ معركة متكافئة</span>');
+
       ov.style.display = 'flex';
       ov.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center"><b id="lbTitle" style="color:#fbbf24;font-size:14px"></b><button id="lbSpeed" class="lb-btn" style="flex:none;width:56px;padding:6px 0">⏩ x1</button></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-weight:800">
-          <div>🛡️ جيشك <span id="lbAP"></span><div style="height:10px;background:#292524;border-radius:6px;overflow:hidden;margin-top:2px"><div id="lbAH" style="height:100%;width:100%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div></div>
-          <div>👹 العدو <span id="lbEP"></span><div style="height:10px;background:#292524;border-radius:6px;overflow:hidden;margin-top:2px"><div id="lbEH" style="height:100%;width:100%;background:linear-gradient(90deg,#b91c1c,#f87171)"></div></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <div style="min-width:0">
+            <b id="lbTitle" style="color:#fbbf24;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b>
+            <div style="display:flex;gap:4px;align-items:center;margin-top:2px;flex-wrap:wrap">
+              ${advantageBadge}
+              ${hasHero ? `<span style="background:#451a03;border:1px solid #d97706;color:#fde68a;padding:1px 6px;border-radius:8px;font-size:10px">${m.hero.icon} ${m.hero.name}</span>` : ''}
+              ${m.isRally ? '<span style="background:#064e3b;color:#a7f3d0;padding:1px 6px;border-radius:8px;font-size:10px">🚩 حشد</span>' : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;shrink:0">
+            <button id="lbAutoFinish" class="lb-btn" style="flex:none;width:62px;padding:6px 0;background:linear-gradient(135deg,#047857,#064e3b);border-color:#34d399">⚡ حسم</button>
+            <button id="lbSpeed" class="lb-btn" style="flex:none;width:54px;padding:6px 0">⏩ x1</button>
+          </div>
         </div>
-        <div id="lbArena" dir="ltr" style="position:relative;flex:1;min-height:120px;border-radius:14px;border:1px solid #92400e;background:linear-gradient(180deg,#3b2a14,#1c140d);overflow:hidden"></div>
-        <div id="lbLog" style="height:64px;overflow:hidden;font-size:11px;line-height:1.5;color:#fde68a"></div>
-        <div style="display:flex;gap:6px">
-          <button id="lbCharge" class="lb-btn">🐎 شحنة الفرسان<span class="cd" style="display:none"></span></button>
-          <button id="lbVolley" class="lb-btn">🏹 وابل السهام<span class="cd" style="display:none"></span></button>
-          <button id="lbShield" class="lb-btn">🛡️ جدار الدروع<span class="cd" style="display:none"></span></button>
-          <button id="lbRetreat" class="lb-btn" style="background:#450a0a">🏃 انسحاب</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-weight:800">
+          <div>🛡️ جيشك <span id="lbAP"></span> <span id="lbAHPct" style="color:#4ade80">100%</span><div style="height:10px;background:#292524;border-radius:6px;overflow:hidden;margin-top:2px"><div id="lbAH" style="height:100%;width:100%;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .1s"></div></div></div>
+          <div>👹 العدو <span id="lbEP"></span> <span id="lbEHPct" style="color:#f87171">100%</span><div style="height:10px;background:#292524;border-radius:6px;overflow:hidden;margin-top:2px"><div id="lbEH" style="height:100%;width:100%;background:linear-gradient(90deg,#b91c1c,#f87171);transition:width .1s"></div></div></div>
+        </div>
+        <div id="lbArena" dir="ltr" style="position:relative;flex:1;min-height:130px;border-radius:14px;border:1px solid #92400e;background:${arenaBg};overflow:hidden">
+          <div style="position:absolute;inset-inline:0;bottom:0;height:28%;background:rgba(0,0,0,.22);pointer-events:none"></div>
+          ${isPalace ? '<div style="position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:#fcd34d;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:10px;border:1px solid rgba(251,191,36,.4)">👑 ساحة القصر الملكي</div>' : ''}
+        </div>
+        <div id="lbLog" style="height:64px;overflow:hidden;font-size:11px;line-height:1.5;color:#fde68a;background:rgba(0,0,0,.35);padding:5px 8px;border-radius:10px;border:1px solid rgba(146,64,14,.35)"></div>
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px">
+          <button id="lbCharge" class="lb-btn">🐎 فرسان<span class="cd" style="display:none"></span></button>
+          <button id="lbVolley" class="lb-btn">🏹 سهام<span class="cd" style="display:none"></span></button>
+          <button id="lbShield" class="lb-btn">🛡️ دروع<span class="cd" style="display:none"></span></button>
+          <button id="lbHero" class="lb-btn" style="background:linear-gradient(135deg,#7e22ce,#4c1d95);border-color:#c084fc">${heroIcon} ${heroSkillName}<span class="cd" style="display:none"></span></button>
+          <button id="lbRetreat" class="lb-btn" style="background:#450a0a;border-color:#ef4444">🏃 انسحاب</button>
         </div>`;
+
       const $ = id => document.getElementById(id);
       $('lbTitle').textContent = '⚔️ معركة: ' + (t.name || 'العدو');
       $('lbAP').textContent = '(' + Math.round(m.power || 0).toLocaleString() + ')';
       $('lbEP').textContent = '(' + Math.round(effEnemy).toLocaleString() + ')';
-      const arena = $('lbArena'), N = 7, units = [];
-      const mk = (ch, x, y, side) => { const e = document.createElement('span'); e.className = 'lb-u'; e.textContent = ch; e.style.top = y + '%'; e.style.animationDelay = (Math.random() * .5) + 's'; arena.appendChild(e); units.push({ e, x, side }); };
-      for (let i = 0; i < N; i++) { mk(i % 3 === 0 ? '🐎' : '⚔️', 4 + (i % 2) * 6, 8 + i * 12, 'a'); mk(t.type === 'monster' ? '🐲' : (i % 3 === 0 ? '🏇' : '🗡️'), 88 - (i % 2) * 6, 8 + i * 12, 'e'); }
+
+      const arena = $('lbArena'), units = [];
+      const mk = (ch, x, y, side, isHeroUnit = false) => {
+        const e = document.createElement('span');
+        e.className = 'lb-u' + (isHeroUnit ? ' lb-hero' : '');
+        e.textContent = ch;
+        e.style.top = y + '%';
+        e.style.animationDelay = (Math.random() * .5) + 's';
+        arena.appendChild(e);
+        units.push({ e, x, side });
+      };
+
+      // Build real unit icons from player's march troops
+      const sentIcons = [];
+      if (m.troops && typeof UNITS !== 'undefined') {
+        UNITS.forEach(u => {
+          if ((m.troops[u.id] || 0) > 0) sentIcons.push(u.icon);
+        });
+      }
+      if (!sentIcons.length) sentIcons.push('⚔️', '🐎', '🏹');
+      const N = 7;
+      for (let i = 0; i < N; i++) {
+        const icon = (i === 3 && hasHero) ? m.hero.icon : sentIcons[i % sentIcons.length];
+        mk(icon, 4 + (i % 2) * 6, 10 + i * 11, 'a', i === 3 && hasHero);
+        const enemyIcon = isPalace ? (i === 3 ? '👑' : (i % 2 === 0 ? '🗼' : '🛡️')) : (isBossOrMonster ? (i === 3 ? (t.icon || '🐲') : '👹') : (i % 3 === 0 ? '🏇' : '🗡️'));
+        mk(enemyIcon, 88 - (i % 2) * 6, 10 + i * 11, 'e', i === 3 && (isPalace || isBossOrMonster));
+      }
+
       let aH = 100, eH = 100, time = 0, speed = 1, over = false, uses = 0;
       let shieldT = 0, slowT = 0, shieldUsed = false;
-      const cd = { Charge: 0, Volley: 0, Shield: 0 }, CD = { Charge: 6, Volley: 5, Shield: 8 };
-      const log = txt => { const l = $('lbLog'); l.innerHTML = txt + '<br>' + l.innerHTML.split('<br>').slice(0, 3).join('<br>'); };
-      const boom = (x, y) => { const b = document.createElement('span'); b.className = 'lb-boom'; b.textContent = '💥'; b.style.left = x + '%'; b.style.top = y + '%'; arena.appendChild(b); setTimeout(() => b.remove(), 650); };
-      const useSkill = (k, fn) => { if (over || cd[k] > 0) return; cd[k] = CD[k]; uses++; fn(); AudioSys.clash && AudioSys.clash(); };
-      $('lbCharge').onclick = () => useSkill('Charge', () => { eH -= 13; boom(55, 30); log('🐎 شحنة الفرسان اخترقت الصفوف!'); });
-      $('lbVolley').onclick = () => useSkill('Volley', () => { eH -= 7; slowT = 5; boom(60, 60); log('🏹 وابل السهام أربك العدو (هجومه أضعف 5ث)'); });
-      $('lbShield').onclick = () => useSkill('Shield', () => { shieldT = 6; shieldUsed = true; log('🛡️ جدار الدروع يقلل خسائرك 6ث'); });
+      const cd = { Charge: 0, Volley: 0, Shield: 0, Hero: 0 };
+      const CD = { Charge: 6, Volley: 5, Shield: 8, Hero: 9 };
+
+      const log = txt => { const l = $('lbLog'); if (l) l.innerHTML = txt + '<br>' + l.innerHTML.split('<br>').slice(0, 2).join('<br>'); };
+      const boom = (x, y, sym = '💥') => {
+        const b = document.createElement('span');
+        b.className = 'lb-boom'; b.textContent = sym;
+        b.style.left = x + '%'; b.style.top = y + '%';
+        arena.appendChild(b); setTimeout(() => b.remove(), 650);
+      };
+      const popDmg = (x, y, txt, color = '#f87171') => {
+        const d = document.createElement('span');
+        d.className = 'lb-dmg'; d.textContent = txt; d.style.color = color;
+        d.style.left = x + '%'; d.style.top = y + '%';
+        arena.appendChild(d); setTimeout(() => d.remove(), 850);
+      };
+
+      const useSkill = (k, fn) => {
+        if (over || cd[k] > 0) return;
+        cd[k] = CD[k]; uses++; fn();
+        if (typeof AudioSys !== 'undefined' && AudioSys.clash) AudioSys.clash();
+      };
+
+      $('lbCharge').onclick = () => useSkill('Charge', () => {
+        eH -= 13; boom(58, 30); popDmg(62, 24, '-13% 🐎', '#fbbf24');
+        log('🐎 شحنة الفرسان اخترقت الصفوف الأمامية!');
+      });
+      $('lbVolley').onclick = () => useSkill('Volley', () => {
+        eH -= 7; slowT = 5; boom(62, 58, '🏹'); popDmg(66, 52, '-7% إرباك', '#38bdf8');
+        log('🏹 وابل السهام أربك العدو (هجومه أضعف 5ث)');
+      });
+      $('lbShield').onclick = () => useSkill('Shield', () => {
+        shieldT = 6; shieldUsed = true; aH = Math.min(100, aH + 4);
+        popDmg(22, 38, '🛡️ +4% ثبات', '#4ade80');
+        log('🛡️ جدار الدروع يصد الهجمات ويرفع المعنويات!');
+      });
+      $('lbHero').onclick = () => useSkill('Hero', () => {
+        const dmg = hasHero ? 17 : 11;
+        eH -= dmg;
+        if (hasHero) aH = Math.min(100, aH + 5);
+        boom(55, 45, hasHero ? '⚡' : '🔥');
+        popDmg(58, 38, `-${dmg}% ${heroIcon}`, '#e879f9');
+        log(hasHero ? `${heroIcon} ${m.hero.name} أطلق ضربته القاضية (-${dmg}%)!` : '🔥 قصف المنجنيق دكّ حصون العدو (-11%)!');
+      });
       $('lbSpeed').onclick = () => { speed = speed === 1 ? 2 : 1; $('lbSpeed').textContent = '⏩ x' + speed; };
-      $('lbRetreat').onclick = () => { if (over) return; finish(true); };
-      const finish = (retreat) => {
+      $('lbAutoFinish').onclick = () => {
+        if (over) return;
+        const winEst = ratio >= 1 ? 15 : -10;
+        eH = Math.max(0, eH - Math.max(10, 25 * ratio));
+        aH = Math.max(0, aH - Math.max(5, 18 / ratio) + (winEst > 0 ? 5 : 0));
+        finish(false, true);
+      };
+      $('lbRetreat').onclick = () => { if (!over) finish(true); };
+
+      const finish = (retreat, instant = false) => {
         if (over) return; over = true; clearInterval(iv);
-        if (retreat) { log('🏃 أمرت بالانسحاب — عاد الجيش دون قتال.'); }
-        else {
+        if (retreat) {
+          log('🏃 أمرت بالانسحاب — عاد الجيش بسلام دون خسائر.');
+        } else {
           const win = eH <= aH;
-          log(win ? '🏆 انتصرتم في ساحة المعركة!' : '💀 تراجع جيشك أمام العدو!');
-          const bonus = 1 + Math.min(0.2, uses * 0.04) + (aH > 60 ? 0.03 : 0) + (eH <= 0 ? 0.05 : 0);
+          log(win ? '🏆 انتصرتم في ساحة المعركة! (+10 نقاط حدث)' : '💀 تراجع جيشك أمام شراسة العدو!');
+          const bonus = 1 + Math.min(0.25, uses * 0.04) + (aH > 60 ? 0.03 : 0) + (eH <= 0 ? 0.05 : 0);
           m.power = Math.round((m.power || 0) * bonus);
           if (shieldUsed && !m.formation) m.formation = 'shield';
+          if (win && typeof addEventPoints === 'function') addEventPoints(10);
         }
-        setTimeout(() => { ov.style.display = 'none'; ov.innerHTML = ''; done(retreat); }, retreat ? 600 : 1400);
+        setTimeout(() => {
+          ov.style.display = 'none'; ov.innerHTML = '';
+          window._liveBattleOpen = false;
+          done(retreat);
+        }, retreat ? 500 : (instant ? 650 : 1200));
       };
-      log('📯 اشتبك الجيشان! استخدم المهارات بالتوقيت المناسب.');
+
+      log('📯 اشتبك الجيشان! وجّه المهارات لحسم المعركة.');
       const iv = setInterval(() => {
         const dt = 0.1 * speed; time += dt;
-        Object.keys(cd).forEach(k => { cd[k] = Math.max(0, cd[k] - dt); const b = $('lb' + k); if (!b) return; b.disabled = cd[k] > 0; const c = b.querySelector('.cd'); c.style.display = cd[k] > 0 ? 'block' : 'none'; c.style.transform = 'scaleY(' + (cd[k] / CD[k]) + ')'; });
+        Object.keys(cd).forEach(k => {
+          cd[k] = Math.max(0, cd[k] - dt);
+          const b = $('lb' + k); if (!b) return;
+          b.disabled = cd[k] > 0;
+          const c = b.querySelector('.cd');
+          if (c) { c.style.display = cd[k] > 0 ? 'block' : 'none'; c.style.transform = 'scaleY(' + (cd[k] / CD[k]) + ')'; }
+        });
         shieldT = Math.max(0, shieldT - dt); slowT = Math.max(0, slowT - dt);
-        const dmgE = dt * 3.2 * Math.min(1.8, Math.sqrt(ratio)) * (0.8 + Math.random() * 0.4);
+        const dmgE = dt * 3.1 * Math.min(1.8, Math.sqrt(ratio)) * (0.8 + Math.random() * 0.4);
         const dmgA = dt * 2.8 * Math.min(1.6, 1 / Math.sqrt(ratio)) * (shieldT > 0 ? 0.4 : 1) * (slowT > 0 ? 0.5 : 1) * (0.8 + Math.random() * 0.4);
         eH -= dmgE; aH -= dmgA;
-        const prog = Math.min(1, time / 3);
-        units.forEach(u => { const tx = u.side === 'a' ? 30 + prog * 14 : 70 - prog * 14; u.e.style.left = (u.x + (tx - u.x) * prog + (prog >= 1 ? Math.sin(time * 6 + u.x) * 2 : 0)) + '%'; });
-        if (prog >= 1 && Math.random() < 0.25 * speed) boom(44 + Math.random() * 12, 10 + Math.random() * 75);
-        $('lbAH').style.width = Math.max(0, aH) + '%'; $('lbEH').style.width = Math.max(0, eH) + '%';
+        const prog = Math.min(1, time / 2.6);
+        units.forEach(u => {
+          const tx = u.side === 'a' ? 30 + prog * 14 : 70 - prog * 14;
+          u.e.style.left = (u.x + (tx - u.x) * prog + (prog >= 1 ? Math.sin(time * 6 + u.x) * 2 : 0)) + '%';
+        });
+        if (prog >= 1 && Math.random() < 0.25 * speed) boom(44 + Math.random() * 12, 12 + Math.random() * 72);
+        const aPct = Math.max(0, Math.round(aH)), ePct = Math.max(0, Math.round(eH));
+        $('lbAH').style.width = aPct + '%'; $('lbEH').style.width = ePct + '%';
+        $('lbAHPct').textContent = aPct + '%'; $('lbEHPct').textContent = ePct + '%';
         if (aH <= 0 || eH <= 0 || time >= 22) finish(false);
       }, 100);
     };
