@@ -495,7 +495,7 @@
         </div>
         <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1">
           <a href="privacy.html" target="_blank" rel="noopener" class="hover:text-amber-300 underline">📜 سياسة الخصوصية</a>
-          <span>انتقام السلاطين 2D • v3.1</span>
+          <span>انتقام السلاطين 2D • v3.2</span>
         </div>
       </div>
       </div>
@@ -812,68 +812,87 @@
       'أركان', 'صلاح', 'فيصل', 'نادر', 'سيف', 'ليث', 'غسان', 'أنس', 'كريم', 'راشد',
       'معاوية', 'بدر', 'جلال', 'شهاب', 'مازن', 'تميم', 'وائل', 'عادل', 'فهد', 'قيس'
     ];
-    const AI_TAGS = ['صقور', 'أسود', 'عرب', 'فرسان', 'نخبة', 'مجد', 'فجر', 'عاصفة', 'شام', 'تاج'];
-    const AI_EXTRA_ALLIANCES = [
-      { tag: 'رعد', name: 'رعد البادية' },
-      { tag: 'سيف', name: 'سيوف الحق' },
-      { tag: 'ذئب', name: 'ذئاب الليل' },
-      { tag: 'نصر', name: 'ألوية النصر' },
-      { tag: 'برق', name: 'فرسان البرق' },
-      { tag: 'عز', name: 'حماة العز' }
+    const RIVAL_ALLIANCES = [
+      { tag: 'صقر', name: 'صقور الصحراء', leader: 'السلطان بيبرس', icon: '🦅', color: '#f59e0b' },
+      { tag: 'أسد', name: 'أسود الفرات', leader: 'القائد المنصور', icon: '🦁', color: '#ef4444' }
     ];
     const AI_PERSONALITIES = [
-      { id: 'aggressive', label: 'عدواني', icon: '⚔️', color: '#ef4444' },
-      { id: 'defensive', label: 'دفاعي', icon: '🛡️', color: '#38bdf8' },
+      { id: 'aggressive', label: 'محارب', icon: '⚔️', color: '#ef4444' },
+      { id: 'defensive', label: 'مدافع', icon: '🛡️', color: '#38bdf8' },
       { id: 'trader', label: 'تاجر', icon: '💰', color: '#10b981' },
       { id: 'expansionist', label: 'طموح', icon: '👑', color: '#a855f7' }
     ];
     const WEAK_LIST = ['infantry', 'archer', 'cavalry', 'siege'];
 
-    function generateAICastles(count = 100) {
+    // 99 AI Castles + 1 Player Castle = 100 Castles Total in the Kingdom
+    function generateAICastles(count = 99) {
       const list = [];
       for (let i = 0; i < count; i++) {
         const angle = (i * 137.508) * Math.PI / 180;
-        const ring = 240 + Math.sqrt(i / count) * 1950;
+        const ring = 260 + Math.sqrt((i + 1) / count) * 1900;
         const x = Math.max(180, Math.min(WORLD_W - 180, Math.round(PLAYER_X + Math.cos(angle) * ring * 1.15)));
         const y = Math.max(180, Math.min(WORLD_H - 180, Math.round(PLAYER_Y + Math.sin(angle) * ring * 0.85)));
         const pers = AI_PERSONALITIES[i % AI_PERSONALITIES.length];
         const distNorm = Math.hypot(x - PLAYER_X, y - PLAYER_Y) / 2200;
-        const lvl = Math.max(1, Math.min(25, Math.round(1 + distNorm * 18 + (i % 5))));
-        const basePwr = Math.round(110 * Math.pow(1.22, lvl - 1) * (0.85 + (i % 4) * 0.1));
-        const tag = AI_TAGS[i % AI_TAGS.length];
-        const name = `[${tag}] ${AI_PREFIXES[i % AI_PREFIXES.length]} ${AI_RULERS[i % AI_RULERS.length]} ${Math.floor(i / 30) + 1}`;
+
+        let lvl = Math.max(1, Math.min(22, Math.round(1 + distNorm * 16 + (i % 5))));
+        let basePwr = Math.round(120 * Math.pow(1.21, lvl - 1) * (0.88 + (i % 4) * 0.09));
+        let tag = 'حر';
+        let isProLeader = false;
+        let icon = lvl >= 16 ? '🏯' : '🏰';
+        let persColor = pers.color;
+        let baseName = `${AI_PREFIXES[i % AI_PREFIXES.length]} ${AI_RULERS[i % AI_RULERS.length]} ${Math.floor(i / 30) + 1}`;
+
+        if (i === 0) {
+          tag = 'صقر'; isProLeader = true; lvl = 14; basePwr = 4400; icon = '🦅'; persColor = '#f59e0b';
+          baseName = 'السلطان بيبرس (قائد)';
+        } else if (i === 1) {
+          tag = 'أسد'; isProLeader = true; lvl = 14; basePwr = 4350; icon = '🦁'; persColor = '#ef4444';
+          baseName = 'القائد المنصور (قائد)';
+        } else if (i % 3 === 0) {
+          tag = 'صقر'; persColor = '#f59e0b';
+        } else if (i % 3 === 1) {
+          tag = 'أسد'; persColor = '#ef4444';
+        } else {
+          tag = 'حر'; persColor = '#94a3b8';
+        }
+
+        const name = tag === 'حر' ? `[حر] ${baseName}` : `[${tag}] ${baseName}`;
         list.push({
           id: `ai_${i}`,
           isAI: true,
+          isProLeader,
+          isPlayerAlly: false,
           type: 'ai_castle',
           name,
+          baseName,
           allianceTag: tag,
-          icon: lvl >= 16 ? '🏯' : '🏰',
-          personality: pers.id,
-          persLabel: pers.label,
-          persIcon: pers.icon,
-          persColor: pers.color,
+          icon,
+          personality: isProLeader ? 'expansionist' : pers.id,
+          persLabel: isProLeader ? 'قائد محترف' : pers.label,
+          persIcon: isProLeader ? '👑' : pers.icon,
+          persColor,
           castleLvl: lvl,
           weakTo: WEAK_LIST[i % WEAK_LIST.length],
           x, y,
           power: basePwr,
           hp: 100,
           respawn: 0,
-          shieldTimer: (i % 9 === 0) ? 600 : 0,
+          shieldTimer: (!isProLeader && i % 10 === 0) ? 450 : 0,
           tradeCd: 0,
           spied: false,
-          wins: Math.floor(lvl / 2),
+          wins: isProLeader ? 12 : Math.floor(lvl / 2),
           relation: 0,
           grudge: 0,
-          activity: ['online', 'farming', 'warring', 'rebuilding', 'offline'][i % 5],
-          activityTimer: 30 + (i % 7) * 18,
+          activity: isProLeader ? 'online' : ['online', 'farming', 'warring', 'rebuilding', 'offline'][i % 5],
+          activityTimer: 25 + (i % 7) * 15,
           chatCd: 0,
           loot: {
-            gold: Math.round(160 + lvl * 95),
+            gold: Math.round(180 + lvl * 95),
             gems: Math.max(1, Math.round(1 + lvl * 0.7)),
-            food: Math.round(150 + lvl * 80),
-            wood: Math.round(150 + lvl * 80),
-            iron: Math.round(100 + lvl * 65),
+            food: Math.round(160 + lvl * 80),
+            wood: Math.round(160 + lvl * 80),
+            iron: Math.round(110 + lvl * 65),
             star: Math.round(2 + lvl * 0.6)
           }
         });
@@ -1099,9 +1118,9 @@
 
     let state = loadState();
     let worldNodes = generateWorldNodes();
-    let aiCastles = generateAICastles(100);
+    let aiCastles = generateAICastles(99);
     let aiMarches = [];
-    let aiWarLog = ['⚔️ انطلقت 100 قلعة ذكاء اصطناعي مستقلة بتحالفاتها الديناميكية في الخريطة الكبرى!'];
+    let aiWarLog = ['⚔️ انطلقت 100 قلعة حقيقية (قلعتك + 99 قلعة ذكية) في صراع الـ3 تحالفات الكبرى!'];
     let activeLogicalEvents = [];
     let logicalEventTimer = 18;
     let throneOwnerName = null;
@@ -1365,6 +1384,9 @@
     }
     function getEventTabReadyCount(tabId) {
       const cLvl = state.buildings.castle || 1;
+      if (tabId === 'alliance_war') {
+        return (state.allianceWar && state.allianceWar.active) ? 1 : 0;
+      }
       if (tabId === 'daily') {
         let cnt = 0;
         if (state.lastLoginDate !== getLocalDateKey()) cnt++;
@@ -2741,6 +2763,7 @@
       }
       else if (activePanel === 'events') {
         const tabs = [
+          { id: 'alliance_war', icon: '⚔️', label: 'حرب التحالفات (3 جولات)', desc: 'تحدّي الـ3 تحالفات على نقاط القتل — فعّل الحرب هنا لفتح الهجوم والدفاع!', cat: 'war', req: 1, featured: true, grad: 'from-red-950/95 to-stone-900' },
           { id: 'soldier_efficiency', icon: '🎖️', label: 'كفاءة الجندي', desc: '10 فصول تحدي، استطلاع وتشكيلات مضادة يومية', cat: 'war', req: 1, featured: true, grad: 'from-amber-950/95 to-stone-900' },
           { id: 'desert_domination', icon: '🏜️', label: 'هيمنة الصحراء', desc: 'معركة سيطرة استراتيجية حية على أبراج الصحراء', cat: 'war', req: 1, featured: true, grad: 'from-orange-950/95 to-stone-900' },
           { id: 'daily', icon: '📅', label: 'اليومي والأسبوعي', desc: 'تسجيل الدخول، المهام اليومية، وصناديق النشاط', cat: 'daily', req: 1, featured: true, grad: 'from-emerald-950/95 to-stone-900' },
@@ -2749,7 +2772,7 @@
           { id: 'gains', icon: '💎', label: 'مكاسب الأمير', desc: 'جوائز النمو والترقية عند بلوغ أهداف المملكة', cat: 'daily', req: 1, grad: 'from-sky-950/90 to-stone-900' },
           { id: 'quests', icon: '📜', label: 'المهام والتاجر', desc: 'مهام القصة اليومية وعروض التاجر عويس الحصرية', cat: 'daily', req: 1, grad: 'from-stone-900 to-stone-950' },
           { id: 'world_events', icon: '🌍', label: 'أحداث العالم الحية', desc: 'جحافل التتار، قوافل الحرير، وتنين الجحيم العالمي', cat: 'war', req: 1, featured: true, grad: 'from-purple-950/90 to-stone-900' },
-          { id: 'rivals', icon: '🏰', label: 'القلاع المنافسة (180)', desc: 'قلاع بذكاء اصطناعي وعلاقات دبلوماسية وحروب ثأر', cat: 'war', req: 2, grad: 'from-rose-950/90 to-stone-900' },
+          { id: 'rivals', icon: '🏰', label: 'القلاع الـ99 والـ3 تحالفات', desc: 'قلاع بذكاء اصطناعي وعلاقات دبلوماسية وحروب ثأر', cat: 'war', req: 2, grad: 'from-rose-950/90 to-stone-900' },
           { id: 'leaderboard', icon: '🏅', label: 'ترتيب المملكة', desc: 'لوحة صدارة القوة والانتصارات في السيرفر', cat: 'war', req: 2, grad: 'from-amber-950/85 to-stone-900' },
           { id: 'wheel', icon: '🎡', label: 'عجلة الحظ الذهبية', desc: 'لفة مجانية يومية وصندوق جوائز مضمون كل 5 لفات', cat: 'luck', req: 3, grad: 'from-emerald-950/85 to-stone-900' },
           { id: 'daggers', icon: '🗡️', label: 'رمي الخناجر', desc: 'صوّب واربح الجوائز النادرة ولفافات التنقية', cat: 'luck', req: 4, grad: 'from-red-950/85 to-stone-900' },
@@ -3176,6 +3199,85 @@
             <div class="text-xs font-extrabold text-sky-300 pt-1">📡 آخر أخبار حروب الذكاء الاصطناعي:</div>
             <div class="space-y-1 max-h-28 overflow-y-auto">${aiWarLog.slice(0, 8).map(l => `<div class="bg-stone-950/80 border border-stone-800 rounded-lg px-2 py-1 text-[10px] text-amber-100/85">${l}</div>`).join('')}</div>
           `;
+        } else if (activeSubTab === 'alliance_war') {
+          if (!state.allianceWar) state.allianceWar = { active: false, round: 1, myRoundsWon: 0, enemyRoundsWon: 0, myKillPts: 0, enemyKillPts: 0, targetKillPts: 1500, roundTimeLeft: 300, enemyAllianceTag: '', enemyAllianceName: '', history: [], warLog: [], cooldown: 0 };
+          const aw = state.allianceWar;
+          const al = state.alliance;
+          const getAlStats = (tag) => {
+            const members = aiCastles.filter(c => c.allianceTag === tag);
+            return { count: members.length, power: members.reduce((s, c) => s + (c.power || 0), 0) };
+          };
+          const myAlCnt = 1 + aiCastles.filter(c => c.isPlayerAlly).length;
+          const myAlPwr = getTotalPower() + aiCastles.filter(c => c.isPlayerAlly).reduce((s, c) => s + (c.power || 0), 0);
+          const s1 = getAlStats('صقر'), s2 = getAlStats('أسد'), sFree = getAlStats('حر');
+          const myPct = Math.min(100, Math.round(((aw.myKillPts || 0) / Math.max(1, aw.targetKillPts || 1500)) * 100));
+          const enPct = Math.min(100, Math.round(((aw.enemyKillPts || 0) / Math.max(1, aw.targetKillPts || 1500)) * 100));
+          const enemyTargets = aw.active
+            ? aiCastles.filter(c => !c.isPlayerAlly && c.allianceTag === aw.enemyAllianceTag).sort((a, b) => a.power - b.power).slice(0, 6)
+            : [];
+          bodyEl.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="bg-gradient-to-b ${aw.active ? 'from-red-950/95 to-stone-950 border-red-500/80' : 'from-stone-900 to-stone-950 border-amber-600/50'} border rounded-2xl p-3 space-y-2">
+                <div class="flex justify-between items-center gap-2">
+                  <div class="text-xs font-black ${aw.active ? 'text-red-300' : 'text-amber-300'}">⚔️ حدث حرب التحالفات الكبرى (3 جولات)</div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${aw.active ? 'bg-red-700 text-white animate-pulse' : 'bg-stone-800 text-amber-200'}">${aw.active ? `مباشر • جولة ${aw.round}/3 (${formatRealDuration(Math.ceil(aw.roundTimeLeft||0))})` : 'هدنة سلم'}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[10px] text-center">
+                  <div class="bg-emerald-950/60 border border-emerald-600/50 rounded-xl p-1.5">
+                    <div class="font-black text-emerald-300 truncate">${al.joined ? `🛡️ ${al.name}` : '🛡️ تحالفك'}</div>
+                    <div class="text-amber-100 font-bold">${myAlCnt} قلعة</div>
+                    <div class="text-emerald-400 text-[9px]">⚡${myAlPwr.toLocaleString()}</div>
+                  </div>
+                  <div class="bg-amber-950/60 border border-amber-600/50 rounded-xl p-1.5">
+                    <div class="font-black text-amber-300">🦅 صقور الصحراء</div>
+                    <div class="text-amber-100 font-bold">${s1.count} قلعة</div>
+                    <div class="text-amber-400 text-[9px]">⚡${s1.power.toLocaleString()}</div>
+                  </div>
+                  <div class="bg-red-950/60 border border-red-600/50 rounded-xl p-1.5">
+                    <div class="font-black text-red-300">🦁 أسود الفرات</div>
+                    <div class="text-amber-100 font-bold">${s2.count} قلعة</div>
+                    <div class="text-red-400 text-[9px]">⚡${s2.power.toLocaleString()}</div>
+                  </div>
+                </div>
+                <div class="text-[10px] text-stone-300 text-center">قلعتك + 99 قلعة ذكية (منها ${sFree.count} قلعة مستقلة تختار تحالفها) = <strong>100 قلعة في المملكة</strong></div>
+                ${!al.joined ? `
+                  <button onclick="openDrawer('alliance')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">👑 أسّس تحالفك أولاً لخوض حرب التحالفات!</button>
+                ` : (aw.active ? `
+                  <div class="bg-black/45 rounded-xl p-2 space-y-1.5 border border-red-800/40">
+                    <div class="text-[11px] font-black text-center text-amber-100">
+                      ${al.name} (<span class="text-emerald-300">${aw.myRoundsWon}</span>) 🆚 (<span class="text-red-400">${aw.enemyRoundsWon}</span>) [${aw.enemyAllianceTag}] ${aw.enemyAllianceName}
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[10px] font-bold text-emerald-300"><span>نقاط قتل تحالفك: ${(aw.myKillPts||0).toLocaleString()} / ${(aw.targetKillPts||1500).toLocaleString()}</span><span>${myPct}%</span></div>
+                      <div class="h-2.5 bg-stone-900 rounded-full overflow-hidden"><div style="width:${myPct}%" class="h-full bg-gradient-to-r from-emerald-600 to-lime-400"></div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[10px] font-bold text-red-300"><span>نقاط قتل الخصم: ${(aw.enemyKillPts||0).toLocaleString()} / ${(aw.targetKillPts||1500).toLocaleString()}</span><span>${enPct}%</span></div>
+                      <div class="h-2.5 bg-stone-900 rounded-full overflow-hidden"><div style="width:${enPct}%" class="h-full bg-gradient-to-r from-red-700 to-orange-400"></div></div>
+                    </div>
+                  </div>
+                  ${(aw.warLog && aw.warLog.length > 0) ? `<div class="bg-stone-950/90 border border-red-900/40 rounded-xl p-2 text-[10px] text-amber-100/85 space-y-0.5 max-h-24 overflow-y-auto">${aw.warLog.slice(0, 5).map(l => `<div>• ${l}</div>`).join('')}</div>` : ''}
+                  <button onclick="forfeitAllianceWar()" class="w-full py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-red-300 text-[10px] font-bold">🏳️ إنهاء الحرب مبكراً</button>
+                ` : `
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="startAllianceWar('صقر')" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-amber-700 to-red-700 hover:brightness-110 text-white text-[11px] font-black shadow-lg">🦅 تحدّي صقور الصحراء</button>
+                    <button onclick="startAllianceWar('أسد')" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-red-700 to-rose-800 hover:brightness-110 text-white text-[11px] font-black shadow-lg">🦁 تحدّي أسود الفرات</button>
+                  </div>
+                `)}
+              </div>
+              ${enemyTargets.length > 0 ? `
+                <div class="space-y-1.5">
+                  <div class="text-xs font-black text-red-300 px-1">🎯 قلاع [${aw.enemyAllianceTag}] للهجوم المباشر وكسب نقاط القتل:</div>
+                  ${enemyTargets.map(c => `
+                    <div class="bg-stone-900/90 border border-red-700/50 rounded-xl p-2 flex items-center justify-between">
+                      <div><div class="text-xs font-extrabold text-amber-100">${c.persIcon} ${c.name} (م.${c.castleLvl})</div><div class="text-[10px] text-amber-300">⚡ قوة ${c.power.toLocaleString()}</div></div>
+                      <button onclick="jumpToMapPoint(${c.x}, ${c.y}, '${c.id}')" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-[10px] font-black">⚔️ هجوم</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
         } else if (activeSubTab === 'rivals') {
           const myPwr = getBaseArmyPower();
           let list = aiCastles.map(c => ({ ...c, dist: Math.round(Math.hypot(c.x - PLAYER_X, c.y - PLAYER_Y)) }));
@@ -3189,7 +3291,7 @@
           bodyEl.innerHTML = `
             <div class="flex gap-1 overflow-x-auto pb-1">
               ${[
-                ['all', 'الكل (180)'],
+                ['all', 'الكل (99)'],
                 ['online', '🟢 متصلون'],
                 ['enemies', '🔥 أعداء'],
                 ['near', '📍 الأقرب'],
@@ -4320,14 +4422,14 @@
                   <button onclick="createCustomAlliance()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">تأسيس</button>
                 </div>
               </div>
-              <button onclick="joinAlliance('الاتحاد','O94','A S F 3','👹')" class="w-full p-2.5 rounded-xl bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white text-xs font-extrabold flex items-center justify-between border border-amber-400/50">
-                <span>👹 الاتحاد (O94) — القائد: A S F 3</span><span class="text-amber-100">136/155 👤</span>
+              <div class="bg-stone-950/70 border border-amber-800/40 rounded-xl p-2 text-[11px] text-amber-200/85 text-center">
+                ⚔️ يوجد تحالفان منافسان فقط في المملكة — أسّس تحالفك لتصبح <strong>التحالف الثالث</strong> وتنافسهما!
+              </div>
+              <button onclick="joinAlliance('صقور الصحراء','صقر','السلطان بيبرس','🦅')" class="w-full p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-100 text-xs font-extrabold flex items-center justify-between border border-amber-600/50">
+                <span>🦅 صقور الصحراء [صقر] — القائد: السلطان بيبرس</span><span class="text-amber-300">${aiCastles.filter(c=>c.allianceTag==='صقر').length} قلعة</span>
               </button>
-              <button onclick="joinAlliance('صقور الصحراء','SQR','السلطان بيبرس','🦅')" class="w-full p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-100 text-xs font-extrabold flex items-center justify-between border border-amber-700/50">
-                <span>🦅 صقور الصحراء (SQR) — القائد: بيبرس</span><span class="text-amber-300">98/120 👤</span>
-              </button>
-              <button onclick="joinAlliance('فرسان الأندلس','AND','طارق القائد','⚔️')" class="w-full p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-100 text-xs font-extrabold flex items-center justify-between border border-red-800/50">
-                <span>⚔️ فرسان الأندلس (AND) — القائد: طارق</span><span class="text-red-300">112/140 👤</span>
+              <button onclick="joinAlliance('أسود الفرات','أسد','القائد المنصور','🦁')" class="w-full p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-100 text-xs font-extrabold flex items-center justify-between border border-red-700/50">
+                <span>🦁 أسود الفرات [أسد] — القائد: القائد المنصور</span><span class="text-red-300">${aiCastles.filter(c=>c.allianceTag==='أسد').length} قلعة</span>
               </button>
             </div>
           `;
@@ -6735,27 +6837,38 @@
             pushAiWorldChat(`🤝 حليفك ${ai.name} أرسل لك قافلة دعم (+45🪙 +45🌾)!`);
           }
 
-          // Autonomous Alliance Creation, Switching & Join Requests to Strong Player Alliance
-          if (Math.random() < 0.08 && !ai.isPlayerAlly) {
-            const al = state.alliance;
-            const myAlPwr = al && al.joined ? ((al.powerBase || 0) + getTotalPower()) : 0;
-            // High-level ambitious AI may found a brand-new alliance
-            if (ai.castleLvl >= 8 && (ai.personality === 'expansionist' || ai.personality === 'aggressive') && Math.random() < 0.09) {
-              const pick = AI_EXTRA_ALLIANCES[Math.floor(Math.random() * AI_EXTRA_ALLIANCES.length)];
-              if (ai.allianceTag !== pick.tag) {
-                ai.allianceTag = pick.tag;
-                const cleanBase = ai.name.replace(/^\[[^\]]+\]\s*/, '');
-                ai.name = `[${pick.tag}] ${cleanBase}`;
-                if (ai.chatCd <= 0) { ai.chatCd = 200; pushAiWorldChat(`🚩 ${cleanBase} أسّس تحالفاً جديداً: [${pick.tag}] ${pick.name}!`); }
+          // Pro Leaders grow faster & recruit; all 99 AI castles freely choose among the 3 Alliances!
+          if (ai.isProLeader && ai.power < 120000) {
+            ai.power = Math.round(ai.power * 1.008 + 14);
+            if (ai.castleLvl < 25 && Math.random() < 0.10) {
+              ai.castleLvl++;
+              if (ai.chatCd <= 0) {
+                ai.chatCd = 190;
+                pushAiWorldChat(`👑 ${ai.name}: ارتفع مستوى قلعتي إلى م.${ai.castleLvl} — انضموا لتحالف [${ai.allianceTag}]!`);
               }
-            } else if (al && al.joined && al.members < (al.maxMembers || 155) && myAlPwr > ai.power * 1.4 && Math.random() < 0.18) {
+            }
+          }
+          if (!ai.isProLeader && !ai.isPlayerAlly && Math.random() < 0.10) {
+            const al = state.alliance;
+            const myAlPwr = al && al.joined ? (getTotalPower() + aiCastles.filter(c => c.isPlayerAlly).reduce((s, c) => s + c.power, 0)) : 0;
+            const pwrSqr = aiCastles.filter(c => c.allianceTag === 'صقر').reduce((s, c) => s + c.power, 0);
+            const pwrAsd = aiCastles.filter(c => c.allianceTag === 'أسد').reduce((s, c) => s + c.power, 0);
+
+            if (al && al.joined && myAlPwr >= Math.max(pwrSqr, pwrAsd) * 0.45 && Math.random() < 0.25) {
               al.joinRequests = al.joinRequests || [];
-              if (al.joinRequests.length < 12 && !al.joinRequests.some(r => r.id === ai.id)) {
+              if (al.joinRequests.length < 15 && !al.joinRequests.some(r => r.id === ai.id)) {
                 al.joinRequests.push({ id: ai.id, name: ai.name, castleLvl: ai.castleLvl, power: ai.power, icon: ai.icon });
                 if (ai.chatCd <= 0 && Math.random() < 0.35) {
                   ai.chatCd = 220;
-                  pushAiWorldChat(`📩 ${ai.name} قدّم طلب انضمام إلى تحالفكم القوي (${al.name})!`);
+                  pushAiWorldChat(`📩 ${ai.name} يطلب الانضمام إلى تحالفك (${al.name})!`);
                 }
+              }
+            } else if (ai.allianceTag === 'حر' || Math.random() < 0.08) {
+              const bestTag = pwrSqr >= pwrAsd ? (Math.random() < 0.72 ? 'صقر' : 'أسد') : (Math.random() < 0.72 ? 'أسد' : 'صقر');
+              if (ai.allianceTag !== bestTag) {
+                ai.allianceTag = bestTag;
+                ai.persColor = bestTag === 'صقر' ? '#f59e0b' : '#ef4444';
+                ai.name = `[${bestTag}] ${ai.baseName || ai.name.replace(/^\[[^\]]+\]\s*/, '')}`;
               }
             }
           }
@@ -11143,7 +11256,7 @@
     document.getElementById('resetToggleBtn').addEventListener('click', () => document.getElementById('resetConfirmBox').classList.toggle('hidden'));
     document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetConfirmBox').classList.add('hidden'));
     document.getElementById('confirmResetBtn').addEventListener('click', () => {
-      state = createInitialState(); worldNodes = generateWorldNodes(); aiCastles = generateAICastles(100); aiMarches = []; activeLogicalEvents = []; throneOwnerName = null; marches = []; incomingRaid = null;
+      state = createInitialState(); worldNodes = generateWorldNodes(); aiCastles = generateAICastles(99); aiMarches = []; activeLogicalEvents = []; throneOwnerName = null; marches = []; incomingRaid = null;
       cityCam = { x: 900, y: 620, tx: 900, ty: 620, zoom: 1.0, tZoom: 1.0 };
       cam = { x: 1200, y: 900, tx: 1200, ty: 900, zoom: 1.0, tZoom: 1.0 };
       closeDrawer(); saveState(false);
@@ -11691,12 +11804,7 @@
 
     /* ===== نظام التحالفات الحية وحرب التحالفات (3 جولات) v3.1 ===== */
     window.openAllianceWarTab = () => {
-      if (!state.alliance || !state.alliance.joined) {
-        openDrawer('alliance');
-        return;
-      }
-      state.alliance.subView = 'war';
-      openDrawer('alliance');
+      openDrawer('events', 'alliance_war');
     };
     window.acceptAiJoinRequest = (aiId) => {
       const al = state.alliance;
@@ -11748,18 +11856,11 @@
       showToast(`🤝 تم قبول ${ids.length} قلعة جديدة في تحالف ${al.name}!`, 'emerald');
       saveState(); renderHUD(); renderDrawer();
     };
-    window.startAllianceWar = () => {
+    window.startAllianceWar = (chosenTag) => {
       if (!state.alliance || !state.alliance.joined) return showToast('انضم أو أسّس تحالفاً أولاً!', 'red');
-      const rivalTags = {};
-      aiCastles.forEach(c => {
-        if (!c.isPlayerAlly && c.allianceTag) {
-          rivalTags[c.allianceTag] = (rivalTags[c.allianceTag] || 0) + c.power;
-        }
-      });
-      const sortedTags = Object.keys(rivalTags).sort((a, b) => rivalTags[b] - rivalTags[a]);
-      const enemyTag = sortedTags[0] || 'صقور';
-      const extraMatch = AI_EXTRA_ALLIANCES.find(x => x.tag === enemyTag);
-      const enemyName = extraMatch ? extraMatch.name : ('تحالف ' + enemyTag);
+      const rivalObj = RIVAL_ALLIANCES.find(r => r.tag === chosenTag) || RIVAL_ALLIANCES[0];
+      const enemyTag = rivalObj.tag;
+      const enemyName = rivalObj.name;
       aiCastles.forEach(c => { if (c.allianceTag === enemyTag || c.isPlayerAlly) c.shieldTimer = 0; });
       state.allianceWar = {
         active: true, round: 1, myRoundsWon: 0, enemyRoundsWon: 0,
