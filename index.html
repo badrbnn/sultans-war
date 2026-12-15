@@ -33,6 +33,29 @@
     .panel-solid { background: #140e09; }
     .hud-fade { transition: opacity 0.18s ease, transform 0.18s ease; }
     .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: scale(0.97); }
+
+    /* ===== تحسين الهاتف: منع التداخل ===== */
+    #raidBanner:not(.hidden) ~ #leftFloatingHud, #palaceWarBanner:not(.hidden) ~ #leftFloatingHud { top: 3.9rem; }
+    @media (max-width: 480px) {
+      #raidBanner, #palaceWarBanner { width: calc(100vw - 16px); max-width: calc(100vw - 16px) !important; }
+      #leftFloatingHud { max-width: 40vw; }
+      header .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+      header .grid > * { padding-left: 2px !important; padding-right: 2px !important; font-size: 9px !important; min-width: 0; }
+      #weeklyBuffBar { font-size: 8px; }
+      #battleModal .panel-solid, #liveBattle { font-size: 12px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      header { padding-top: 1px; padding-bottom: 1px; }
+      #leftFloatingHud { transform: scale(.82); transform-origin: top left; }
+    }
+    /* ===== المعركة التفاعلية ===== */
+    .lb-btn { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 12px; font-weight: 800; font-size: 11px; color: #fff; border: 1px solid rgba(251,191,36,.5); background: linear-gradient(135deg,#b45309,#7c2d12); position: relative; overflow: hidden; }
+    .lb-btn[disabled] { opacity: .45; filter: grayscale(.6); }
+    .lb-btn .cd { position: absolute; inset: 0; background: rgba(0,0,0,.55); transform-origin: bottom; }
+    @keyframes lbBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes lbBoom { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+    .lb-u { position: absolute; font-size: 20px; animation: lbBob .5s infinite; }
+    .lb-boom { position: absolute; font-size: 26px; animation: lbBoom .6s forwards; pointer-events: none; }
   </style>
 </head>
 <body class="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#120d08] text-amber-50">
@@ -6833,11 +6856,16 @@
         }
         const totalNeed = m.duration + (m.gatherTime || 0);
         if (m.progress >= totalNeed) {
-          resolveBattle(m);
-          m.returning = true;
-          m.progress = 0;
-          m.returnDuration = Math.max(1.8, m.duration * 0.72);
-          m.troops = {};
+          if (m.fighting) continue;
+          m.fighting = true;
+          startInteractiveBattle(m, (retreat) => {
+            if (!retreat) resolveBattle(m);
+            m.fighting = false;
+            m.returning = true;
+            m.progress = 0;
+            m.returnDuration = Math.max(1.8, m.duration * 0.72);
+            if (!retreat) m.troops = {};
+          });
         }
       }
 
@@ -11306,6 +11334,77 @@
       AudioSys.victory();
       saveState(); renderHUD(); openDrawer('palace');
     }
+    /* ===== المعركة التفاعلية الحية ===== */
+    window.startInteractiveBattle = function (m, done) {
+      const t = m.target || {};
+      const effEnemy = Math.max(1, (t.power || 1) * ((t.hp || 100) / 100) * ((t.isAI || t.type === 'boss' || t.id === 'royal_throne') ? 1.12 : 1));
+      const ratio = Math.max(0.2, Math.min(3, (m.power || 1) / effEnemy));
+      let ov = document.getElementById('liveBattle');
+      if (!ov) {
+        ov = document.createElement('div'); ov.id = 'liveBattle';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;gap:8px;background:rgba(10,6,3,.97);color:#fef3c7;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))';
+        document.body.appendChild(ov);
+      }
+      ov.style.display = 'flex';
+      ov.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center"><b id="lbTitle" style="color:#fbbf24;font-size:14px"></b><button id="lbSpeed" class="lb-btn" style="flex:none;width:56px;padding:6px 0">⏩ x1</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-weight:800">
+          <div>🛡️ جيشك <span id="lbAP"></span><div style="height:10px;background:#292524;border-radius:6px;overflow:hidden;margin-top:2px"><div id="lbAH" style="height:100%;width:100%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div></div>
+          <div>👹 العدو <span id="lbEP"></span><div style="height:10px;background:#292524;border-radius:6px;overflow:hidden;margin-top:2px"><div id="lbEH" style="height:100%;width:100%;background:linear-gradient(90deg,#b91c1c,#f87171)"></div></div></div>
+        </div>
+        <div id="lbArena" dir="ltr" style="position:relative;flex:1;min-height:120px;border-radius:14px;border:1px solid #92400e;background:linear-gradient(180deg,#3b2a14,#1c140d);overflow:hidden"></div>
+        <div id="lbLog" style="height:64px;overflow:hidden;font-size:11px;line-height:1.5;color:#fde68a"></div>
+        <div style="display:flex;gap:6px">
+          <button id="lbCharge" class="lb-btn">🐎 شحنة الفرسان<span class="cd" style="display:none"></span></button>
+          <button id="lbVolley" class="lb-btn">🏹 وابل السهام<span class="cd" style="display:none"></span></button>
+          <button id="lbShield" class="lb-btn">🛡️ جدار الدروع<span class="cd" style="display:none"></span></button>
+          <button id="lbRetreat" class="lb-btn" style="background:#450a0a">🏃 انسحاب</button>
+        </div>`;
+      const $ = id => document.getElementById(id);
+      $('lbTitle').textContent = '⚔️ معركة: ' + (t.name || 'العدو');
+      $('lbAP').textContent = '(' + Math.round(m.power || 0).toLocaleString() + ')';
+      $('lbEP').textContent = '(' + Math.round(effEnemy).toLocaleString() + ')';
+      const arena = $('lbArena'), N = 7, units = [];
+      const mk = (ch, x, y, side) => { const e = document.createElement('span'); e.className = 'lb-u'; e.textContent = ch; e.style.top = y + '%'; e.style.animationDelay = (Math.random() * .5) + 's'; arena.appendChild(e); units.push({ e, x, side }); };
+      for (let i = 0; i < N; i++) { mk(i % 3 === 0 ? '🐎' : '⚔️', 4 + (i % 2) * 6, 8 + i * 12, 'a'); mk(t.type === 'monster' ? '🐲' : (i % 3 === 0 ? '🏇' : '🗡️'), 88 - (i % 2) * 6, 8 + i * 12, 'e'); }
+      let aH = 100, eH = 100, time = 0, speed = 1, over = false, uses = 0;
+      let shieldT = 0, slowT = 0, shieldUsed = false;
+      const cd = { Charge: 0, Volley: 0, Shield: 0 }, CD = { Charge: 6, Volley: 5, Shield: 8 };
+      const log = txt => { const l = $('lbLog'); l.innerHTML = txt + '<br>' + l.innerHTML.split('<br>').slice(0, 3).join('<br>'); };
+      const boom = (x, y) => { const b = document.createElement('span'); b.className = 'lb-boom'; b.textContent = '💥'; b.style.left = x + '%'; b.style.top = y + '%'; arena.appendChild(b); setTimeout(() => b.remove(), 650); };
+      const useSkill = (k, fn) => { if (over || cd[k] > 0) return; cd[k] = CD[k]; uses++; fn(); AudioSys.clash && AudioSys.clash(); };
+      $('lbCharge').onclick = () => useSkill('Charge', () => { eH -= 13; boom(55, 30); log('🐎 شحنة الفرسان اخترقت الصفوف!'); });
+      $('lbVolley').onclick = () => useSkill('Volley', () => { eH -= 7; slowT = 5; boom(60, 60); log('🏹 وابل السهام أربك العدو (هجومه أضعف 5ث)'); });
+      $('lbShield').onclick = () => useSkill('Shield', () => { shieldT = 6; shieldUsed = true; log('🛡️ جدار الدروع يقلل خسائرك 6ث'); });
+      $('lbSpeed').onclick = () => { speed = speed === 1 ? 2 : 1; $('lbSpeed').textContent = '⏩ x' + speed; };
+      $('lbRetreat').onclick = () => { if (over) return; finish(true); };
+      const finish = (retreat) => {
+        if (over) return; over = true; clearInterval(iv);
+        if (retreat) { log('🏃 أمرت بالانسحاب — عاد الجيش دون قتال.'); }
+        else {
+          const win = eH <= aH;
+          log(win ? '🏆 انتصرتم في ساحة المعركة!' : '💀 تراجع جيشك أمام العدو!');
+          const bonus = 1 + Math.min(0.2, uses * 0.04) + (aH > 60 ? 0.03 : 0) + (eH <= 0 ? 0.05 : 0);
+          m.power = Math.round((m.power || 0) * bonus);
+          if (shieldUsed && !m.formation) m.formation = 'shield';
+        }
+        setTimeout(() => { ov.style.display = 'none'; ov.innerHTML = ''; done(retreat); }, retreat ? 600 : 1400);
+      };
+      log('📯 اشتبك الجيشان! استخدم المهارات بالتوقيت المناسب.');
+      const iv = setInterval(() => {
+        const dt = 0.1 * speed; time += dt;
+        Object.keys(cd).forEach(k => { cd[k] = Math.max(0, cd[k] - dt); const b = $('lb' + k); if (!b) return; b.disabled = cd[k] > 0; const c = b.querySelector('.cd'); c.style.display = cd[k] > 0 ? 'block' : 'none'; c.style.transform = 'scaleY(' + (cd[k] / CD[k]) + ')'; });
+        shieldT = Math.max(0, shieldT - dt); slowT = Math.max(0, slowT - dt);
+        const dmgE = dt * 3.2 * Math.min(1.8, Math.sqrt(ratio)) * (0.8 + Math.random() * 0.4);
+        const dmgA = dt * 2.8 * Math.min(1.6, 1 / Math.sqrt(ratio)) * (shieldT > 0 ? 0.4 : 1) * (slowT > 0 ? 0.5 : 1) * (0.8 + Math.random() * 0.4);
+        eH -= dmgE; aH -= dmgA;
+        const prog = Math.min(1, time / 3);
+        units.forEach(u => { const tx = u.side === 'a' ? 30 + prog * 14 : 70 - prog * 14; u.e.style.left = (u.x + (tx - u.x) * prog + (prog >= 1 ? Math.sin(time * 6 + u.x) * 2 : 0)) + '%'; });
+        if (prog >= 1 && Math.random() < 0.25 * speed) boom(44 + Math.random() * 12, 10 + Math.random() * 75);
+        $('lbAH').style.width = Math.max(0, aH) + '%'; $('lbEH').style.width = Math.max(0, eH) + '%';
+        if (aH <= 0 || eH <= 0 || time >= 22) finish(false);
+      }, 100);
+    };
   </script>
 </body>
 </html>
